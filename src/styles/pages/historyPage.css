@@ -1,0 +1,298 @@
+/* Página de historial */
+.history-page {
+  max-width: 980px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 56px 40px;
+}
+
+/* Encabezado principal de la sección */
+.history-header {
+  margin-bottom: 42px;
+}
+
+.history-header__eyebrow {
+  margin-bottom: 10px;
+
+  font-family: var(--sans);
+  font-size: 9px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.history-header__title {
+  font-family: var(--serif);
+  font-size: 48px;
+  font-weight: 300;
+  color: var(--black);
+}
+
+.history-header__description {
+  max-width: 620px;
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+/* Estado vacío mostrado cuando no existen pedidos */
+.history-empty {
+  padding: 60px 30px;
+  text-align: center;
+}
+
+.history-empty__icon {
+  margin-bottom: 16px;
+  font-size: 50px;
+  opacity: 0.2;
+}
+
+.history-empty__title {
+  margin-bottom: 12px;
+
+  font-family: var(--serif);
+  font-size: 32px;
+  font-weight: 300;
+}
+
+.history-empty__text {
+  color: var(--muted);
+}
+
+/* Contenedor que agrupa todos los pedidos */
+.history-orders {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Tarjeta individual de un pedido */
+.history-order {
+  padding: 26px 30px;
+}
+
+.history-order--cancelled {
+  opacity: 0.7;
+}
+
+/* Cabecera con datos generales del pedido */
+.history-order__top {
+  margin-bottom: 20px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.history-order__code {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.history-order__client {
+  margin-top: 4px;
+
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--wine-dark);
+}
+
+.history-order__meta {
+  margin-top: 4px;
+
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Estados visuales del flujo del pedido */
+.history-status {
+  padding: 8px 14px;
+
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--ivory);
+
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.history-status--pending {
+  background: rgba(196, 151, 74, 0.16);
+  border-color: rgba(196, 151, 74, 0.45);
+  color: #8a6a28;
+}
+
+.history-status--confirmed {
+  background: rgba(52, 152, 219, 0.12);
+  border-color: rgba(52, 152, 219, 0.35);
+  color: #1f618d;
+}
+
+.history-status--preparing {
+  background: rgba(243, 156, 18, 0.15);
+  border-color: rgba(243, 156, 18, 0.35);
+  color: #af601a;
+}
+
+.history-status--shipping {
+  background: rgba(155, 89, 182, 0.14);
+  border-color: rgba(155, 89, 182, 0.35);
+  color: #6c3483;
+}
+
+.history-status--delivered {
+  background: rgba(34, 120, 70, 0.12);
+  border-color: rgba(34, 120, 70, 0.35);
+  color: #216b47;
+}
+
+.history-status--cancelled {
+  background: rgba(192, 57, 43, 0.12);
+  border-color: rgba(192, 57, 43, 0.35);
+  color: #922b21;
+}
+
+/* Información de entrega registrada al realizar la compra */
+.history-delivery {
+  margin-bottom: 18px;
+  padding-top: 16px;
+
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+
+  border-top: 1px solid var(--border);
+}
+
+.history-info-item__label {
+  margin-bottom: 4px;
+
+  font-size: 10px;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.history-info-item__value {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--charcoal);
+}
+
+/* Productos incluidos en el pedido */
+.history-products {
+  margin-bottom: 18px;
+  padding-top: 16px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  border-top: 1px solid var(--border);
+}
+
+.history-product {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+
+  font-size: 13px;
+  color: var(--charcoal);
+}
+
+.history-product__qty {
+  color: var(--muted);
+}
+
+.history-product__price {
+  font-family: var(--sans);
+  font-weight: 600;
+  color: var(--wine);
+}
+
+/* Resumen económico del pedido */
+.history-order__total {
+  margin-bottom: 22px;
+  padding-top: 18px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  border-top: 1px solid var(--border);
+}
+
+.history-order__total span {
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.history-order__total strong {
+  font-family: var(--sans);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--wine);
+  letter-spacing: 0.2px;
+}
+
+/* Barra de progreso del estado del pedido */
+.history-progress {
+  margin-bottom: 22px;
+
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.history-progress__step {
+  height: 8px;
+
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--ivory);
+}
+
+.history-progress__step--active {
+  background: var(--gold);
+}
+
+/* Acciones disponibles según el estado actual */
+.history-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Adaptaciones para dispositivos móviles */
+@media (max-width: 768px) {
+  .history-page {
+    padding: 40px 20px;
+  }
+
+  .history-header__title {
+    font-size: 38px;
+  }
+
+  .history-order {
+    padding: 22px 20px;
+  }
+
+  .history-order__total strong {
+    font-size: 22px;
+  }
+
+  .history-actions .btn-primary,
+  .history-actions .btn-danger {
+    width: 100%;
+    justify-content: center;
+  }
+}

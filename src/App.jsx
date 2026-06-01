@@ -1,13 +1,13 @@
-import "./styles/global.css";
-import { useState, useRef } from "react";
+import { useState, useRef, useCallback } from "react";
 
 import initialWines from "./data/wines";
 import ADMIN from "./data/admin";
 
 import useLocalStorage from "./hooks/useLocalStorage";
 
-import Navbar from "./components/Navbar";
-import Footer from "./components/Footer";
+import Navbar from "./components/layout/Navbar";
+import Footer from "./components/layout/Footer";
+import AgeVerificationModal from "./components/modals/AgeVerificationModal";
 
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
@@ -16,6 +16,9 @@ import CatalogPage from "./pages/CatalogPage";
 import CartPage from "./pages/CartPage";
 import HistoryPage from "./pages/HistoryPage";
 import AdminDashboard from "./pages/AdminDashboard";
+
+import Toast from "./components/ui/Toast";
+import ORDER_STATUS from "./constants/orderStatus";
 
 export default function App() {
   const [page, setPage] = useState("home");
@@ -35,28 +38,32 @@ export default function App() {
   // Simulación de historial de pedidos usando localStorage.
   const [orders, setOrders] = useLocalStorage("cs_orders", []);
 
-  // Estados posibles del pedido.
-  const ORDER_STATUS = {
-    PENDING: "Pendiente",
-    CONFIRMED: "Confirmado",
-    PREPARING: "En preparación",
-    SHIPPING: "En camino",
-    DELIVERED: "Entregado",
-    CANCELLED: "Cancelado",
-  };
+const [toast, setToast] = useState(null);
+const toastRef = useRef(null);
+const [showAgeModal, setShowAgeModal] = useState(() => {
+  return !localStorage.getItem("ageVerified");
+});
 
-  const [toast, setToast] = useState(null);
-  const toastRef = useRef(null);
+const handleAgeConfirm = () => {
+  localStorage.setItem("ageVerified", "true");
+  setShowAgeModal(false);
+};
 
-  const showToast = (msg, type = "success") => {
-    setToast({ msg, type });
+const handleAgeCancel = () => {
+  window.location.href = "https://www.google.com";
+};
 
-    clearTimeout(toastRef.current);
+const showToast = useCallback((msg, type = "success") => {
+  setToast({ msg, type });
 
-    toastRef.current = setTimeout(() => {
-      setToast(null);
-    }, 3000);
-  };
+  clearTimeout(toastRef.current);
+
+  toastRef.current = setTimeout(() => {
+    setToast(null);
+  }, 3000);
+}, []);
+
+const isAdmin = currentUser?.role === "admin";
 
   // Obtiene la fecha mínima permitida para la entrega.
   // Se usa mañana como fecha mínima para evitar fechas pasadas
@@ -68,13 +75,11 @@ export default function App() {
   };
 
   const handleLogin = (user) => {
-    setCurrentUser(user);
+  setCurrentUser(user);
 
-    if (user.role === "admin") {
-      setPage("admin");
-    } else {
-      setPage("catalog");
-    }
+  if (user.role !== "admin") {
+    setPage("catalog");
+  }
   };
 
   const handleLogout = () => {
@@ -248,7 +253,7 @@ export default function App() {
   };
 
   const renderPage = () => {
-    if (currentUser?.role === "admin") {
+    if (isAdmin) {
       return (
         <AdminDashboard
           wines={wines}
@@ -284,6 +289,7 @@ export default function App() {
             onUpdateQty={updateQty}
             onCheckout={checkout}
             showToast={showToast}
+            currentUser={currentUser}
           />
         );
 
@@ -333,9 +339,14 @@ export default function App() {
 
       <main style={{ flex: 1 }}>{renderPage()}</main>
 
-      {(!currentUser || currentUser.role !== "admin") && <Footer />}
+      {(!currentUser || !isAdmin) && <Footer setPage={setPage} />}
 
-      {toast && <div className={`toast toast-${toast.type}`}>{toast.msg}</div>}
+      {toast && <Toast msg={toast.msg} type={toast.type} />}
+      <AgeVerificationModal
+        open={showAgeModal}
+        onConfirm={handleAgeConfirm}
+        onCancel={handleAgeCancel}
+      />
     </div>
   );
 }

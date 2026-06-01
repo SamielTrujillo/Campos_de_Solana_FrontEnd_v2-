@@ -1,0 +1,22 @@
+/* Notificaciones */
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 9999;
+  padding: 14px 20px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  box-shadow: var(--shadow-lg);
+  animation: slideUp 0.3s ease;
+}
+
+.toast-success {
+  background: var(--wine);
+  color: var(--gold-light);
+}
+
+.toast-error {
+  background: var(--black);
+  color: var(--white);
+}

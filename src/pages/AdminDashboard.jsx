@@ -1,18 +1,38 @@
 import { useState } from "react";
 
+import { formatPrice } from "../utils/formatPrice";
+
+import "../styles/pages/adminDashboard.css";
+
+// Panel administrativo principal del sistema.
 export default function AdminDashboard({
-  wines,
+  wines = [],
   setWines,
-  users,
-  orders,
-  showToast
+  users = [],
+  orders = [],
+  showToast,
 }) {
   const [tab, setTab] = useState("overview");
   const [showWineForm, setShowWineForm] = useState(false);
   const [editWine, setEditWine] = useState(null);
-  const [formWine, setFormWine] = useState({ name: "", year: "", category: "Tinto", region: "", price: "", stock: "", description: "", image: "", tags: "" });
 
-  const totalRevenue = orders.reduce((s, o) => s + o.total, 0);
+  const [formWine, setFormWine] = useState({
+    name: "",
+    year: "",
+    category: "Tinto",
+    region: "",
+    price: "",
+    stock: "",
+    description: "",
+    image: "",
+    tags: "",
+  });
+
+  const totalRevenue = orders.reduce(
+    (sum, order) => sum + Number(order.total || 0),
+    0
+  );
+
   const tabs = [
     { key: "overview", label: "Resumen" },
     { key: "wines", label: "Vinos" },
@@ -22,234 +42,490 @@ export default function AdminDashboard({
 
   const openNew = () => {
     setEditWine(null);
-    setFormWine({ name: "", year: new Date().getFullYear(), category: "Tinto", region: "", price: "", stock: 50, description: "", image: "", tags: "" });
+
+    setFormWine({
+      name: "",
+      year: new Date().getFullYear(),
+      category: "Tinto",
+      region: "",
+      price: "",
+      stock: 50,
+      description: "",
+      image: "",
+      tags: "",
+    });
+
     setShowWineForm(true);
   };
-  const openEdit = w => {
-    setEditWine(w);
-    setFormWine({ ...w, tags: w.tags.join(", ") });
+
+  const openEdit = (wine) => {
+    setEditWine(wine);
+
+    setFormWine({
+      ...wine,
+      tags: Array.isArray(wine.tags) ? wine.tags.join(", ") : "",
+    });
+
     setShowWineForm(true);
   };
+
+  const updateWineField = (field, value) => {
+    setFormWine((currentWine) => ({
+      ...currentWine,
+      [field]: value,
+    }));
+  };
+
   const saveWine = () => {
-    if (!formWine.name.trim() || !formWine.price) { showToast("Nombre y precio son obligatorios.", "error"); return; }
-    const wine = { ...formWine, id: editWine ? editWine.id : Date.now(), price: parseFloat(formWine.price), stock: parseInt(formWine.stock) || 50, year: parseInt(formWine.year), tags: formWine.tags.split(",").map(t => t.trim()).filter(Boolean), image: formWine.image || `https://images.vivino.com/thumbs/ApnIiXjcT5Kc33OHgNb9dA_pb_x600.png` };
-    if (editWine) setWines(ws => ws.map(w => w.id === editWine.id ? wine : w));
-    else setWines(ws => [...ws, wine]);
+    if (!formWine.name.trim() || !formWine.price) {
+      showToast?.("Nombre y precio son obligatorios.", "error");
+      return;
+    }
+
+    const wine = {
+      ...formWine,
+      id: editWine ? editWine.id : Date.now(),
+      year: parseInt(formWine.year, 10),
+      price: parseFloat(formWine.price),
+      stock: parseInt(formWine.stock, 10) || 50,
+      tags: formWine.tags
+        .split(",")
+        .map((tag) => tag.trim())
+        .filter(Boolean),
+      image:
+        formWine.image ||
+        "https://images.vivino.com/thumbs/ApnIiXjcT5Kc33OHgNb9dA_pb_x600.png",
+    };
+
+    if (editWine) {
+      setWines((currentWines) =>
+        currentWines.map((currentWine) =>
+          currentWine.id === editWine.id ? wine : currentWine
+        )
+      );
+    } else {
+      setWines((currentWines) => [...currentWines, wine]);
+    }
+
     setShowWineForm(false);
-    showToast(editWine ? "Vino actualizado." : "Vino añadido al catálogo.", "success");
+
+    showToast?.(
+      editWine ? "Vino actualizado." : "Vino añadido al catálogo.",
+      "success"
+    );
   };
-  const deleteWine = id => {
+
+  const deleteWine = (id) => {
     if (!window.confirm("¿Eliminar este vino del catálogo?")) return;
-    setWines(ws => ws.filter(w => w.id !== id));
-    showToast("Vino eliminado.", "success");
+
+    setWines((currentWines) =>
+      currentWines.filter((wine) => wine.id !== id)
+    );
+
+    showToast?.("Vino eliminado.", "success");
   };
 
   return (
-    <div className="page-enter" style={{ padding: "0", minHeight: "80vh", display: "flex" }}>
-      {/* Sidebar */}
-      <div style={{ width: 220, background: "var(--wine-dark)", padding: "40px 0", display: "flex", flexDirection: "column", flexShrink: 0 }}>
-        <div style={{ padding: "0 28px 32px", borderBottom: "1px solid rgba(196,151,74,0.2)" }}>
-          <div style={{ fontFamily: "var(--serif)", fontSize: 18, fontWeight: 300, color: "#fff", letterSpacing: 2 }}>CAMPOS</div>
-          <div style={{ fontFamily: "var(--sans)", fontSize: 9, letterSpacing: 4, color: "var(--gold)", marginTop: 2 }}>DE SOLANA</div>
-          <div style={{ fontFamily: "var(--sans)", fontSize: 10, letterSpacing: 2, color: "rgba(255,255,255,0.35)", marginTop: 10, textTransform: "uppercase" }}>Panel de control</div>
+    <div className="page-enter admin-dashboard">
+      <aside className="admin-sidebar">
+        <div className="admin-sidebar__brand">
+          <div className="admin-sidebar__brand-main">CAMPOS</div>
+          <div className="admin-sidebar__brand-sub">DE SOLANA</div>
+          <div className="admin-sidebar__label">Panel de control</div>
         </div>
-        <div style={{ padding: "20px 12px", flex: 1 }}>
-          {tabs.map(t => (
-            <button key={t.key} onClick={() => setTab(t.key)} style={{
-              width: "100%", textAlign: "left", padding: "11px 16px",
-              background: tab === t.key ? "rgba(196,151,74,0.18)" : "transparent",
-              border: "none", borderLeft: tab === t.key ? "2px solid var(--gold)" : "2px solid transparent",
-              color: tab === t.key ? "var(--gold-soft)" : "rgba(255,255,255,0.55)",
-              fontFamily: "var(--sans)", fontSize: 12, letterSpacing: 1.5, textTransform: "uppercase",
-              cursor: "pointer", transition: "var(--trans)", borderRadius: "0 var(--radius) var(--radius) 0", marginBottom: 4,
-            }}>{t.label}</button>
-          ))}
-        </div>
-      </div>
 
-      {/* Main content */}
-      <div style={{ flex: 1, padding: "40px 48px", overflow: "auto" }}>
+        <nav className="admin-sidebar__nav">
+          {tabs.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              className={`admin-sidebar__tab ${
+                tab === item.key ? "admin-sidebar__tab--active" : ""
+              }`}
+              onClick={() => setTab(item.key)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+      </aside>
+
+      <main className="admin-content">
         {tab === "overview" && (
-          <div>
-            <h2 style={{ fontFamily: "var(--serif)", fontSize: 36, fontWeight: 300, marginBottom: 32 }}>Resumen General</h2>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 16, marginBottom: 40 }}>
+          <section className="admin-section">
+            <h2 className="admin-section__title">Resumen General</h2>
+
+            <div className="admin-stats-grid">
               {[
-                { label: "Ingresos totales", value: `${totalRevenue.toFixed(2)}€`, icon: "💰" },
-                { label: "Pedidos totales", value: orders.length, icon: "📦" },
-                { label: "Usuarios registrados", value: users.length, icon: "👤" },
-                { label: "Vinos en catálogo", value: wines.length, icon: "🍷" },
-              ].map(s => (
-                <div key={s.label} style={{ background: "#fff", border: "1px solid var(--border)", borderRadius: "var(--radius-md)", padding: "24px 20px" }}>
-                  <div style={{ fontSize: 24, marginBottom: 8 }}>{s.icon}</div>
-                  <div style={{ fontFamily: "var(--serif)", fontSize: 28, fontWeight: 400, color: "var(--wine)" }}>{s.value}</div>
-                  <div style={{ fontFamily: "var(--sans)", fontSize: 11, color: "var(--muted)", marginTop: 4, letterSpacing: 0.5 }}>{s.label}</div>
-                </div>
+                {
+                  label: "Ingresos totales",
+                  value: `Bs ${formatPrice(totalRevenue)}`,
+                  icon: "💰",
+                },
+                {
+                  label: "Pedidos totales",
+                  value: orders.length,
+                  icon: "📦",
+                },
+                {
+                  label: "Usuarios registrados",
+                  value: users.length,
+                  icon: "👤",
+                },
+                {
+                  label: "Vinos en catálogo",
+                  value: wines.length,
+                  icon: "🍷",
+                },
+              ].map((stat) => (
+                <article key={stat.label} className="admin-stat-card">
+                  <div className="admin-stat-card__icon">{stat.icon}</div>
+
+                  <div className="admin-stat-card__value">
+                    {stat.value}
+                  </div>
+
+                  <div className="admin-stat-card__label">
+                    {stat.label}
+                  </div>
+                </article>
               ))}
             </div>
-            <h3 style={{ fontFamily: "var(--serif)", fontSize: 24, fontWeight: 400, marginBottom: 16 }}>Últimos pedidos</h3>
-            {orders.length === 0 ? <p style={{ color: "var(--muted)", fontStyle: "italic" }}>Sin pedidos aún.</p> : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                {orders.slice(-5).reverse().map(o => (
-                  <div key={o.id} style={{ background: "#fff", border: "1px solid var(--border)", borderRadius: "var(--radius-md)", padding: "14px 20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <div>
-                      <span style={{ fontWeight: 500 }}>Pedido #{o.id}</span>
-                      <span style={{ fontSize: 12, color: "var(--muted)", marginLeft: 10 }}>por {o.userName}</span>
-                    </div>
-                    <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
-                      <span style={{ fontSize: 12, color: "var(--muted)" }}>{new Date(o.date).toLocaleDateString("es-ES")}</span>
-                      <span style={{ fontFamily: "var(--serif)", fontSize: 18, color: "var(--wine)" }}>{o.total.toFixed(2)}€</span>
-                    </div>
-                  </div>
-                ))}
+
+            <h3 className="admin-section__subtitle">Últimos pedidos</h3>
+
+            {orders.length === 0 ? (
+              <p className="admin-empty-text">Sin pedidos aún.</p>
+            ) : (
+              <div className="admin-list">
+                {orders
+                  .slice(-5)
+                  .reverse()
+                  .map((order) => (
+                    <article key={order.id} className="admin-recent-order">
+                      <div>
+                        <span className="admin-recent-order__code">
+                          Pedido #{order.id}
+                        </span>
+
+                        <span className="admin-recent-order__user">
+                          por {order.userName}
+                        </span>
+                      </div>
+
+                      <div className="admin-recent-order__meta">
+                        <span>
+                          {new Date(order.date).toLocaleDateString("es-ES")}
+                        </span>
+
+                        <strong>Bs {formatPrice(order.total)}</strong>
+                      </div>
+                    </article>
+                  ))}
               </div>
             )}
-          </div>
+          </section>
         )}
 
         {tab === "wines" && (
-          <div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 28 }}>
-              <h2 style={{ fontFamily: "var(--serif)", fontSize: 36, fontWeight: 300 }}>Gestión de Vinos</h2>
-              <button className="btn-primary" onClick={openNew}>+ Añadir vino</button>
+          <section className="admin-section">
+            <div className="admin-section__header">
+              <h2 className="admin-section__title">Gestión de Vinos</h2>
+
+              <button type="button" className="btn-primary" onClick={openNew}>
+                + Añadir vino
+              </button>
             </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              {wines.map(w => (
-                <div key={w.id} style={{ background: "#fff", border: "1px solid var(--border)", borderRadius: "var(--radius-md)", padding: "14px 20px", display: "flex", alignItems: "center", gap: 16 }}>
-                  <img src={w.image} alt={w.name} style={{ height: 52, width: 32, objectFit: "contain" }}
-                    onError={e => { e.currentTarget.src = `https://via.placeholder.com/32x52/6B1F2A/FFFFFF?text=V`; }} />
-                  <div style={{ flex: 1 }}>
-                    <p style={{ fontFamily: "var(--serif)", fontSize: 16, fontWeight: 400 }}>{w.name}</p>
-                    <p style={{ fontSize: 12, color: "var(--muted)" }}>{w.category} · {w.region} · {w.year}</p>
+
+            <div className="admin-list">
+              {wines.map((wine) => (
+                <article key={wine.id} className="admin-wine-row">
+                  <img
+                    src={wine.image}
+                    alt={wine.name}
+                    className="admin-wine-row__image"
+                    onError={(e) => {
+                      e.currentTarget.src =
+                        "https://via.placeholder.com/32x52/6B1F2A/FFFFFF?text=V";
+                    }}
+                  />
+
+                  <div className="admin-wine-row__info">
+                    <p className="admin-wine-row__name">{wine.name}</p>
+
+                    <p className="admin-wine-row__meta">
+                      {wine.category} · {wine.region} · {wine.year}
+                    </p>
                   </div>
-                  <span className="badge badge-wine">{w.stock} ud.</span>
-                  <span style={{ fontFamily: "var(--serif)", fontSize: 20, color: "var(--wine)", minWidth: 80, textAlign: "right" }}>{w.price.toFixed(2)}€</span>
-                  <div style={{ display: "flex", gap: 8 }}>
-                    <button className="btn-outline" onClick={() => openEdit(w)}>Editar</button>
-                    <button className="btn-danger" onClick={() => deleteWine(w.id)}>Eliminar</button>
+
+                  <span className="badge badge-wine">{wine.stock} ud.</span>
+
+                  <span className="admin-wine-row__price">
+                    Bs {formatPrice(wine.price)}
+                  </span>
+
+                  <div className="admin-wine-row__actions">
+                    <button
+                      type="button"
+                      className="btn-outline"
+                      onClick={() => openEdit(wine)}
+                    >
+                      Editar
+                    </button>
+
+                    <button
+                      type="button"
+                      className="btn-danger"
+                      onClick={() => deleteWine(wine.id)}
+                    >
+                      Eliminar
+                    </button>
                   </div>
-                </div>
+                </article>
               ))}
             </div>
-          </div>
+          </section>
         )}
 
         {tab === "orders" && (
-          <div>
-            <h2 style={{ fontFamily: "var(--serif)", fontSize: 36, fontWeight: 300, marginBottom: 28 }}>Todos los Pedidos</h2>
-            {orders.length === 0 ? <p style={{ color: "var(--muted)", fontStyle: "italic", fontFamily: "var(--serif)", fontSize: 20 }}>No hay pedidos registrados.</p> : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                {orders.slice().reverse().map(o => (
-                  <div key={o.id} className="card" style={{ padding: "20px 24px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 12, flexWrap: "wrap", gap: 8 }}>
-                      <div>
-                        <span style={{ fontWeight: 600 }}>Pedido #{o.id}</span>
-                        <span style={{ fontSize: 12, color: "var(--muted)", marginLeft: 10 }}>
-                          {o.userName} ({o.userEmail})
-                        </span>
-                      </div>
-                      <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-                        <span className="badge badge-green">Completado</span>
-                        <span style={{ fontSize: 12, color: "var(--muted)" }}>{new Date(o.date).toLocaleDateString("es-ES")}</span>
-                        <span style={{ fontFamily: "var(--serif)", fontSize: 22, color: "var(--wine)" }}>{o.total.toFixed(2)}€</span>
-                      </div>
-                    </div>
-                    <div style={{ borderTop: "1px solid var(--border)", paddingTop: 10 }}>
-                      {o.items.map(item => (
-                        <div key={item.id} style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "var(--muted)", padding: "3px 0" }}>
-                          <span>{item.name} ×{item.qty}</span>
-                          <span>{(item.price * item.qty).toFixed(2)}€</span>
+          <section className="admin-section">
+            <h2 className="admin-section__title">Todos los Pedidos</h2>
+
+            {orders.length === 0 ? (
+              <p className="admin-empty-text admin-empty-text--large">
+                No hay pedidos registrados.
+              </p>
+            ) : (
+              <div className="admin-list">
+                {orders
+                  .slice()
+                  .reverse()
+                  .map((order) => (
+                    <article key={order.id} className="card admin-order-card">
+                      <div className="admin-order-card__top">
+                        <div>
+                          <span className="admin-order-card__code">
+                            Pedido #{order.id}
+                          </span>
+
+                          <span className="admin-order-card__user">
+                            {order.userName} ({order.userEmail})
+                          </span>
                         </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
+
+                        <div className="admin-order-card__summary">
+                          <span className="badge badge-green">Completado</span>
+
+                          <span className="admin-order-card__date">
+                            {new Date(order.date).toLocaleDateString("es-ES")}
+                          </span>
+
+                          <strong className="admin-order-card__total">
+                            Bs {formatPrice(order.total)}
+                          </strong>
+                        </div>
+                      </div>
+
+                      <div className="admin-order-card__items">
+                        {order.items.map((item) => {
+                          const subtotal = item.price * item.qty;
+
+                          return (
+                            <div
+                              key={item.id}
+                              className="admin-order-card__item"
+                            >
+                              <span>
+                                {item.name} ×{item.qty}
+                              </span>
+
+                              <span>Bs {formatPrice(subtotal)}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </article>
+                  ))}
               </div>
             )}
-          </div>
+          </section>
         )}
 
         {tab === "users" && (
-          <div>
-            <h2 style={{ fontFamily: "var(--serif)", fontSize: 36, fontWeight: 300, marginBottom: 28 }}>Usuarios Registrados</h2>
-            {users.length === 0 ? <p style={{ color: "var(--muted)", fontStyle: "italic", fontFamily: "var(--serif)", fontSize: 20 }}>No hay usuarios registrados.</p> : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                {users.map(u => (
-                  <div key={u.id} style={{ background: "#fff", border: "1px solid var(--border)", borderRadius: "var(--radius-md)", padding: "14px 20px", display: "flex", alignItems: "center", gap: 16 }}>
-                    <div style={{
-                      width: 38, height: 38, borderRadius: "50%", background: "var(--wine-dark)",
-                      display: "flex", alignItems: "center", justifyContent: "center",
-                      color: "var(--gold-soft)", fontSize: 13, fontWeight: 600, flexShrink: 0,
-                    }}>
-                      {u.name.charAt(0).toUpperCase()}
+          <section className="admin-section">
+            <h2 className="admin-section__title">Usuarios Registrados</h2>
+
+            {users.length === 0 ? (
+              <p className="admin-empty-text admin-empty-text--large">
+                No hay usuarios registrados.
+              </p>
+            ) : (
+              <div className="admin-list">
+                {users.map((user) => (
+                  <article key={user.id} className="admin-user-row">
+                    <div className="admin-user-row__avatar">
+                      {user.name?.charAt(0).toUpperCase()}
                     </div>
-                    <div style={{ flex: 1 }}>
-                      <p style={{ fontWeight: 500 }}>{u.name}</p>
-                      <p style={{ fontSize: 12, color: "var(--muted)" }}>{u.email}</p>
+
+                    <div className="admin-user-row__info">
+                      <p className="admin-user-row__name">{user.name}</p>
+                      <p className="admin-user-row__email">{user.email}</p>
                     </div>
-                    {u.phone && <span style={{ fontSize: 12, color: "var(--muted)" }}>{u.phone}</span>}
-                    <span style={{ fontSize: 11, color: "var(--muted)" }}>Desde {new Date(u.createdAt).toLocaleDateString("es-ES")}</span>
-                    <span className="badge badge-wine">Cliente</span>
-                    <span style={{ fontSize: 12, color: "var(--muted)", minWidth: 60, textAlign: "right" }}>
-                      {orders.filter(o => o.userId === u.id).length} pedidos
+
+                    {user.phone && (
+                      <span className="admin-user-row__phone">
+                        {user.phone}
+                      </span>
+                    )}
+
+                    <span className="admin-user-row__date">
+                      Desde {new Date(user.createdAt).toLocaleDateString("es-ES")}
                     </span>
-                  </div>
+
+                    <span className="badge badge-wine">Cliente</span>
+
+                    <span className="admin-user-row__orders">
+                      {
+                        orders.filter((order) => order.userId === user.id)
+                          .length
+                      }{" "}
+                      pedidos
+                    </span>
+                  </article>
                 ))}
               </div>
             )}
-          </div>
+          </section>
         )}
-      </div>
+      </main>
 
-      {/* Wine Form Modal */}
       {showWineForm && (
-        <div className="overlay" onClick={e => e.target === e.currentTarget && setShowWineForm(false)}>
-          <div className="modal" style={{ maxWidth: 580 }}>
-            <h2 style={{ fontFamily: "var(--serif)", fontSize: 28, fontWeight: 400, marginBottom: 28 }}>
+        <div
+          className="overlay"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setShowWineForm(false);
+            }
+          }}
+        >
+          <div className="modal admin-wine-modal">
+            <h2 className="admin-wine-modal__title">
               {editWine ? "Editar vino" : "Añadir nuevo vino"}
             </h2>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0 20px" }}>
-              <div className="field" style={{ gridColumn: "1 / -1" }}>
+
+            <div className="admin-wine-form">
+              <div className="field admin-wine-form__full">
                 <label>Nombre del vino *</label>
-                <input value={formWine.name} onChange={e => setFormWine(f => ({ ...f, name: e.target.value }))} placeholder="Reserva Especial Tempranillo" />
+
+                <input
+                  value={formWine.name}
+                  onChange={(e) => updateWineField("name", e.target.value)}
+                  placeholder="Reserva Especial"
+                />
               </div>
+
               <div className="field">
                 <label>Añada *</label>
-                <input type="number" value={formWine.year} onChange={e => setFormWine(f => ({ ...f, year: e.target.value }))} placeholder="2020" />
+
+                <input
+                  type="number"
+                  value={formWine.year}
+                  onChange={(e) => updateWineField("year", e.target.value)}
+                  placeholder="2024"
+                />
               </div>
+
               <div className="field">
                 <label>Categoría</label>
-                <select value={formWine.category} onChange={e => setFormWine(f => ({ ...f, category: e.target.value }))}>
-                  {["Tinto", "Blanco", "Rosado", "Espumoso", "Dulce"].map(c => <option key={c}>{c}</option>)}
+
+                <select
+                  value={formWine.category}
+                  onChange={(e) => updateWineField("category", e.target.value)}
+                >
+                  {["Tinto", "Blanco", "Rosé", "Dulce"].map((category) => (
+                    <option key={category}>{category}</option>
+                  ))}
                 </select>
               </div>
+
               <div className="field">
-                <label>Precio (€) *</label>
-                <input type="number" step="0.01" value={formWine.price} onChange={e => setFormWine(f => ({ ...f, price: e.target.value }))} placeholder="29.90" />
+                <label>Precio (Bs) *</label>
+
+                <input
+                  type="number"
+                  step="0.01"
+                  value={formWine.price}
+                  onChange={(e) => updateWineField("price", e.target.value)}
+                  placeholder="95"
+                />
               </div>
+
               <div className="field">
                 <label>Stock (uds.)</label>
-                <input type="number" value={formWine.stock} onChange={e => setFormWine(f => ({ ...f, stock: e.target.value }))} placeholder="50" />
+
+                <input
+                  type="number"
+                  value={formWine.stock}
+                  onChange={(e) => updateWineField("stock", e.target.value)}
+                  placeholder="50"
+                />
               </div>
-              <div className="field" style={{ gridColumn: "1 / -1" }}>
+
+              <div className="field admin-wine-form__full">
                 <label>Región</label>
-                <input value={formWine.region} onChange={e => setFormWine(f => ({ ...f, region: e.target.value }))} placeholder="Ribera del Duero" />
+
+                <input
+                  value={formWine.region}
+                  onChange={(e) => updateWineField("region", e.target.value)}
+                  placeholder="Tarija, Bolivia"
+                />
               </div>
-              <div className="field" style={{ gridColumn: "1 / -1" }}>
+
+              <div className="field admin-wine-form__full">
                 <label>Descripción</label>
-                <textarea rows={3} value={formWine.description} onChange={e => setFormWine(f => ({ ...f, description: e.target.value }))} style={{ resize: "vertical" }} />
+
+                <textarea
+                  rows={3}
+                  value={formWine.description}
+                  onChange={(e) =>
+                    updateWineField("description", e.target.value)
+                  }
+                />
               </div>
-              <div className="field" style={{ gridColumn: "1 / -1" }}>
+
+              <div className="field admin-wine-form__full">
                 <label>URL de imagen</label>
-                <input value={formWine.image} onChange={e => setFormWine(f => ({ ...f, image: e.target.value }))} placeholder="https://..." />
+
+                <input
+                  value={formWine.image}
+                  onChange={(e) => updateWineField("image", e.target.value)}
+                  placeholder="https://..."
+                />
               </div>
-              <div className="field" style={{ gridColumn: "1 / -1" }}>
-                <label>Etiquetas (separadas por comas)</label>
-                <input value={formWine.tags} onChange={e => setFormWine(f => ({ ...f, tags: e.target.value }))} placeholder="Roble francés, 18 meses, Premium" />
+
+              <div className="field admin-wine-form__full">
+                <label>Etiquetas separadas por comas</label>
+
+                <input
+                  value={formWine.tags}
+                  onChange={(e) => updateWineField("tags", e.target.value)}
+                  placeholder="Reserva, Premium, Frutal"
+                />
               </div>
             </div>
-            <div style={{ display: "flex", gap: 12, justifyContent: "flex-end", marginTop: 8 }}>
-              <button className="btn-outline" onClick={() => setShowWineForm(false)}>Cancelar</button>
-              <button className="btn-primary" onClick={saveWine}>{editWine ? "Guardar cambios" : "Añadir vino"}</button>
+
+            <div className="admin-wine-modal__actions">
+              <button
+                type="button"
+                className="btn-outline"
+                onClick={() => setShowWineForm(false)}
+              >
+                Cancelar
+              </button>
+
+              <button type="button" className="btn-primary" onClick={saveWine}>
+                {editWine ? "Guardar cambios" : "Añadir vino"}
+              </button>
             </div>
           </div>
         </div>
@@ -257,4 +533,3 @@ export default function AdminDashboard({
     </div>
   );
 }
-

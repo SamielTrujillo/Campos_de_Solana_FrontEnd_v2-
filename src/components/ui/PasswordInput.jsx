@@ -1,5 +1,6 @@
-// Campo reutilizable para contraseñas
+// Campo reutilizable para captura de contraseñas.
 import { useState } from "react";
+import "../../styles/ui/passwordInput.css";
 
 function EyeIcon() {
   return (
@@ -45,6 +46,7 @@ export default function PasswordInput({
 }) {
   const [visible, setVisible] = useState(false);
 
+  // Alterna entre mostrar y ocultar la contraseña.
   const togglePassword = () => {
     setVisible((current) => !current);
   };
@@ -70,14 +72,26 @@ export default function PasswordInput({
           type="button"
           className="password-toggle"
           onClick={togglePassword}
-          title={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
-          aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
+          title={
+            visible
+              ? "Ocultar contraseña"
+              : "Mostrar contraseña"
+          }
+          aria-label={
+            visible
+              ? "Ocultar contraseña"
+              : "Mostrar contraseña"
+          }
         >
           {visible ? <EyeOffIcon /> : <EyeIcon />}
         </button>
       </div>
 
-      {error && <span className="error">{error}</span>}
+      {error && (
+        <span className="error">
+          {error}
+        </span>
+      )}
     </div>
   );
 }

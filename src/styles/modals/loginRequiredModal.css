@@ -1,0 +1,60 @@
+/* Modal usado cuando el usuario intenta comprar sin iniciar sesión */
+.login-required-modal {
+  max-width: 460px;
+  text-align: center;
+  padding: 38px 34px;
+}
+
+.login-required-modal__icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  margin: 0 auto 18px;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+  font-size: 24px;
+}
+
+.login-required-modal__eyebrow {
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.login-required-modal__title {
+  font-family: var(--serif);
+  font-size: 34px;
+  font-weight: 400;
+  color: var(--wine);
+  line-height: 1.1;
+  margin-bottom: 14px;
+}
+
+.login-required-modal__description {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+
+.login-required-modal__actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.login-required-modal__btn {
+  min-width: 140px;
+}
+
+.login-required-modal__btn-primary {
+  min-width: 150px;
+}

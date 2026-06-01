@@ -1,0 +1,44 @@
+/* Tarjetas */
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: var(--transition);
+}
+
+.card:hover {
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow);
+}
+
+/* Etiquetas */
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.badge-wine {
+  background: rgba(107, 31, 42, 0.1);
+  color: var(--wine);
+}
+
+.badge-gold {
+  background: rgba(196, 151, 74, 0.15);
+  color: var(--warning);
+}
+
+.badge-green {
+  background: rgba(34, 120, 70, 0.12);
+  color: var(--success);
+}
+
+.badge-danger {
+  background: rgba(192, 57, 43, 0.12);
+  color: var(--danger);
+}

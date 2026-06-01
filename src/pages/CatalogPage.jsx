@@ -1,6 +1,9 @@
 // Página de catálogo
 import { useState } from "react";
-import WineCard from "../components/WineCard";
+
+import WineCard from "../components/wine/WineCard";
+
+import "../styles/pages/catalogPage.css";
 
 export default function CatalogPage({
   wines,
@@ -15,12 +18,14 @@ export default function CatalogPage({
 
   const wineList = Array.isArray(wines) ? wines : [];
 
+  // Categorías disponibles para filtrar el catálogo.
   const categories = [
     "Todos",
     "Destacados",
     ...Array.from(new Set(wineList.map((wine) => wine.category))),
   ];
 
+  // Traduce las etiquetas cuando el catálogo está en inglés.
   const getCategoryLabel = (category) => {
     if (language === "es") return category;
 
@@ -34,6 +39,7 @@ export default function CatalogPage({
     return category;
   };
 
+  // Aplica categoría, destacados y búsqueda de texto.
   const filteredWines = wineList.filter((wine) => {
     const text = search.trim().toLowerCase();
 
@@ -66,20 +72,19 @@ export default function CatalogPage({
     setSearch("");
   };
 
+  const toggleLanguage = () => {
+    setLanguage((currentLanguage) =>
+      currentLanguage === "es" ? "en" : "es"
+    );
+  };
+
   const resultText =
     language === "es"
       ? `${filteredWines.length} vino(s) encontrado(s)`
       : `${filteredWines.length} wine(s) found`;
 
   return (
-    <div
-      className="page-enter catalog-page"
-      style={{
-        padding: "32px 40px 70px",
-        maxWidth: 1280,
-        margin: "0 auto",
-      }}
-    >
+    <div className="page-enter catalog-page">
       {/* Acciones superiores */}
       <div className="page-actions">
         <button
@@ -94,7 +99,7 @@ export default function CatalogPage({
         <button
           type="button"
           className="btn-lang"
-          onClick={() => setLanguage(language === "es" ? "en" : "es")}
+          onClick={toggleLanguage}
         >
           {language === "es" ? "EN" : "ES"}
         </button>
@@ -102,41 +107,15 @@ export default function CatalogPage({
 
       {/* Encabezado */}
       <section className="catalog-header">
-        <div
-          style={{
-            fontFamily: "var(--sans)",
-            fontSize: 11,
-            fontWeight: 700,
-            letterSpacing: 6,
-            color: "var(--gold)",
-            textTransform: "uppercase",
-            marginBottom: 14,
-          }}
-        >
+        <div className="catalog-header__eyebrow">
           {language === "es" ? "Nuestra selección" : "Our Selection"}
         </div>
 
-        <h1
-          style={{
-            fontFamily: "var(--serif)",
-            fontSize: "clamp(48px, 6vw, 78px)",
-            lineHeight: 0.95,
-            letterSpacing: -1,
-            fontWeight: 400,
-            color: "var(--black)",
-          }}
-        >
+        <h1 className="catalog-header__title">
           {language === "es" ? "Catálogo de Vinos" : "Wine Catalog"}
         </h1>
 
-        <div
-          style={{
-            width: 68,
-            height: 1,
-            background: "var(--gold)",
-            margin: "22px auto 0",
-          }}
-        />
+        <div className="catalog-header__line" />
       </section>
 
       {/* Filtros */}
@@ -149,38 +128,11 @@ export default function CatalogPage({
               key={category}
               type="button"
               onClick={() => setFilter(category)}
-              style={{
-                padding: "13px 30px",
-                border: "1px solid",
-                borderRadius: "var(--radius-md)",
-                fontFamily: "var(--sans)",
-                fontSize: 12,
-                fontWeight: 700,
-                letterSpacing: 2.2,
-                textTransform: "uppercase",
-                cursor: "pointer",
-                transition: "var(--transition)",
-                background: active ? "var(--wine)" : "#fff",
-                borderColor: active ? "var(--wine)" : "var(--border)",
-                color: active ? "var(--gold-light)" : "var(--muted)",
-                boxShadow: active
-                  ? "0 10px 26px rgba(107, 31, 42, 0.18)"
-                  : "none",
-              }}
-              onMouseEnter={(e) => {
-                if (!active) {
-                  e.currentTarget.style.borderColor = "var(--wine)";
-                  e.currentTarget.style.color = "var(--wine)";
-                  e.currentTarget.style.transform = "translateY(-2px)";
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (!active) {
-                  e.currentTarget.style.borderColor = "var(--border)";
-                  e.currentTarget.style.color = "var(--muted)";
-                  e.currentTarget.style.transform = "translateY(0)";
-                }
-              }}
+              className={
+                active
+                  ? "catalog-filter-btn catalog-filter-btn-active"
+                  : "catalog-filter-btn"
+              }
             >
               {getCategoryLabel(category)}
             </button>
@@ -189,7 +141,10 @@ export default function CatalogPage({
       </section>
 
       {/* Buscador */}
-      <form className="catalog-search-wrap" onSubmit={handleSearchSubmit}>
+      <form
+        className="catalog-search-wrap"
+        onSubmit={handleSearchSubmit}
+      >
         <div className="catalog-search">
           <input
             type="text"
@@ -208,7 +163,9 @@ export default function CatalogPage({
               type="button"
               className="catalog-search-clear"
               onClick={clearSearch}
-              title={language === "es" ? "Limpiar búsqueda" : "Clear search"}
+              title={
+                language === "es" ? "Limpiar búsqueda" : "Clear search"
+              }
               aria-label={
                 language === "es" ? "Limpiar búsqueda" : "Clear search"
               }
@@ -224,8 +181,6 @@ export default function CatalogPage({
             aria-label={language === "es" ? "Buscar" : "Search"}
           >
             <svg
-              width="18"
-              height="18"
               viewBox="0 0 24 24"
               fill="none"
               aria-hidden="true"
@@ -233,12 +188,13 @@ export default function CatalogPage({
               <circle
                 cx="11"
                 cy="11"
-                r="6.5"
+                r="7"
                 stroke="currentColor"
                 strokeWidth="1.8"
               />
+
               <path
-                d="M16 16L21 21"
+                d="M20 20L16.65 16.65"
                 stroke="currentColor"
                 strokeWidth="1.8"
                 strokeLinecap="round"
@@ -248,38 +204,17 @@ export default function CatalogPage({
         </div>
       </form>
 
-      {/* Contador de resultados */}
-      <div className="catalog-results">{resultText}</div>
+      {/* Resultados */}
+      <div className="catalog-results">
+        <span>{resultText}</span>
+      </div>
 
       {/* Lista de vinos */}
       {filteredWines.length === 0 ? (
-        <section
-          className="card"
-          style={{
-            textAlign: "center",
-            padding: "60px 24px",
-            color: "var(--muted)",
-          }}
-        >
-          <div
-            style={{
-              fontSize: 42,
-              opacity: 0.3,
-              marginBottom: 12,
-            }}
-          >
-            🍷
-          </div>
+        <section className="card catalog-empty">
+          <div className="catalog-empty-icon">🍷</div>
 
-          <h2
-            style={{
-              fontFamily: "var(--serif)",
-              fontSize: 32,
-              fontWeight: 400,
-              color: "var(--wine)",
-              marginBottom: 8,
-            }}
-          >
+          <h2 className="catalog-empty-title">
             {language === "es" ? "No encontramos vinos" : "No wines found"}
           </h2>
 
@@ -290,13 +225,7 @@ export default function CatalogPage({
           </p>
         </section>
       ) : (
-        <section
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))",
-            gap: 28,
-          }}
-        >
+        <section className="catalog-grid">
           {filteredWines.map((wine) => (
             <WineCard
               key={wine.id}

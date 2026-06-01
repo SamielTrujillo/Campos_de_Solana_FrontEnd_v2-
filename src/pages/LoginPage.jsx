@@ -1,6 +1,9 @@
 // Página de inicio de sesión
 import { useState } from "react";
-import PasswordInput from "../components/PasswordInput";
+
+import PasswordInput from "../components/ui/PasswordInput";
+
+import "../styles/pages/loginPage.css";
 
 function LoginPage({ onLogin, setPage, users, showToast }) {
   const [form, setForm] = useState({
@@ -12,22 +15,24 @@ function LoginPage({ onLogin, setPage, users, showToast }) {
 
   const userList = Array.isArray(users) ? users : [];
 
+  // Valida los campos requeridos antes de intentar iniciar sesión.
   const validate = () => {
-    const e = {};
+    const newErrors = {};
 
     if (!form.email.trim()) {
-      e.email = "El correo es obligatorio.";
+      newErrors.email = "El correo es obligatorio.";
     } else if (!/^\S+@\S+\.\S+$/.test(form.email)) {
-      e.email = "Correo no válido.";
+      newErrors.email = "Correo no válido.";
     }
 
     if (!form.password) {
-      e.password = "La contraseña es obligatoria.";
+      newErrors.password = "La contraseña es obligatoria.";
     }
 
-    return e;
+    return newErrors;
   };
 
+  // Actualiza un campo del formulario y limpia errores previos.
   const updateField = (key, value) => {
     setForm((currentForm) => ({
       ...currentForm,
@@ -37,54 +42,44 @@ function LoginPage({ onLogin, setPage, users, showToast }) {
     setErrors({});
   };
 
+  // Busca el usuario registrado y valida sus credenciales.
   const handleSubmit = () => {
-    const e = validate();
+    const validationErrors = validate();
 
-    if (Object.keys(e).length) {
-      setErrors(e);
+    if (Object.keys(validationErrors).length) {
+      setErrors(validationErrors);
       return;
     }
 
     const user = userList.find(
-      (u) =>
-        u.email === form.email.trim() &&
-        u.password === form.password
+      (registeredUser) =>
+        registeredUser.email === form.email.trim() &&
+        registeredUser.password === form.password
     );
 
-    if (user) {
-      onLogin(user);
-      showToast(`Bienvenido, ${user.name || "usuario"}`, "success");
-    } else {
+    if (!user) {
       setErrors({
         general: "Correo o contraseña incorrectos.",
       });
+      return;
     }
+
+    onLogin(user);
+    showToast?.(`Bienvenido, ${user.name || "usuario"}`, "success");
   };
 
   return (
-    <div
-      className="page-enter auth-page"
-      style={{
-        position: "relative",
-      }}
-    >
-      {/* Botón volver */}
+    <div className="page-enter auth-page login-page">
       <button
         type="button"
-        className="btn-back"
+        className="btn-back login-page__back"
         onClick={() => setPage("home")}
-        style={{
-          position: "absolute",
-          top: 32,
-          left: 40,
-        }}
       >
         <span className="btn-back-icon">←</span>
         Volver
       </button>
 
       <div className="auth-card auth-card-login">
-        {/* Encabezado */}
         <div className="auth-heading">
           <div className="auth-eyebrow">Bienvenido</div>
 
@@ -94,23 +89,11 @@ function LoginPage({ onLogin, setPage, users, showToast }) {
         </div>
 
         {errors.general && (
-          <div
-            style={{
-              background: "rgba(107, 31, 42, 0.08)",
-              border: "1px solid rgba(107, 31, 42, 0.2)",
-              borderRadius: "var(--radius)",
-              padding: "12px 14px",
-              marginBottom: 22,
-              fontSize: 13,
-              color: "var(--wine)",
-              textAlign: "center",
-            }}
-          >
+          <div className="login-page__general-error">
             {errors.general}
           </div>
         )}
 
-        {/* Correo electrónico */}
         <div className="field">
           <label>Correo electrónico</label>
 
@@ -124,7 +107,6 @@ function LoginPage({ onLogin, setPage, users, showToast }) {
           {errors.email && <span className="error">{errors.email}</span>}
         </div>
 
-        {/* Contraseña */}
         <PasswordInput
           label="Contraseña"
           value={form.password}
@@ -135,40 +117,18 @@ function LoginPage({ onLogin, setPage, users, showToast }) {
 
         <button
           type="button"
-          className="btn-primary"
-          style={{
-            width: "100%",
-            justifyContent: "center",
-            marginTop: 10,
-            padding: "15px 28px",
-            fontSize: 13,
-            letterSpacing: 2.5,
-          }}
+          className="btn-primary login-page__submit"
           onClick={handleSubmit}
         >
           Entrar
         </button>
 
-        <div
-          style={{
-            marginTop: 26,
-            textAlign: "center",
-            fontSize: 14,
-            color: "var(--muted)",
-          }}
-        >
+        <div className="login-page__register">
           ¿No tienes cuenta?{" "}
           <button
             type="button"
+            className="login-page__register-link"
             onClick={() => setPage("register")}
-            style={{
-              background: "none",
-              border: "none",
-              color: "var(--wine)",
-              cursor: "pointer",
-              fontWeight: 700,
-              fontSize: 14,
-            }}
           >
             Regístrate
           </button>

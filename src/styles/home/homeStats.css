@@ -1,0 +1,29 @@
+/* Indicadores principales de la página de inicio */
+.home-stats {
+  background: var(--black);
+  padding: 28px 40px;
+  display: flex;
+  justify-content: center;
+  gap: 64px;
+  flex-wrap: wrap;
+}
+
+.home-stats__item {
+  text-align: center;
+}
+
+.home-stats__number {
+  font-family: var(--serif);
+  font-size: 36px;
+  font-weight: 300;
+  color: var(--gold);
+}
+
+.home-stats__label {
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.45);
+  text-transform: uppercase;
+  margin-top: 4px;
+}

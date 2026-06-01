@@ -1,0 +1,144 @@
+/* Barra principal visible durante toda la navegación */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 500;
+  height: 92px;
+  padding: 0 46px;
+  background: rgba(248, 244, 238, 0.98);
+  backdrop-filter: blur(14px);
+  border-top: 3px solid var(--gold);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 6px 22px rgba(26, 17, 8, 0.035);
+}
+
+/* Identidad visual de la marca */
+.navbar-logo-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+}
+
+.navbar-logo {
+  width: 150px;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+/* Opciones principales de navegación */
+.navbar-center {
+  display: flex;
+  gap: 38px;
+  align-items: center;
+}
+
+.navbar-link {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2.6px;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: var(--transition);
+  padding: 10px 0;
+  border-bottom: 1px solid transparent;
+}
+
+.navbar-link:hover {
+  color: var(--wine);
+}
+
+/* Referencia visual de la sección activa */
+.navbar-link-active {
+  color: var(--wine);
+  border-bottom: 1px solid var(--wine);
+}
+
+/* Controles relacionados con la sesión del usuario */
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.navbar-btn-login {
+  padding: 14px 30px;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.navbar-btn-register {
+  padding: 14px 32px;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+/* Acceso rápido al carrito de compras */
+.navbar-cart {
+  background: #fff;
+  color: var(--black);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 11px 17px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  transition: var(--transition);
+}
+
+.navbar-cart:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+
+.navbar-cart-active {
+  background: var(--wine);
+  color: var(--gold-light);
+  border: 1px solid var(--wine);
+  box-shadow: 0 8px 18px rgba(107, 31, 42, 0.12);
+}
+
+.navbar-cart-icon {
+  font-size: 15px;
+}
+
+/* Navegación hacia el historial de pedidos */
+.navbar-history {
+  padding: 13px 26px;
+}
+
+.navbar-history-active {
+  border-color: var(--wine);
+  color: var(--wine);
+}
+
+/* Nombre resumido del usuario autenticado */
+.navbar-user {
+  font-size: 13px;
+  color: var(--muted);
+  padding: 0 4px;
+  max-width: 120px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Cierre de sesión */
+.navbar-btn-logout {
+  padding: 13px 26px;
+}

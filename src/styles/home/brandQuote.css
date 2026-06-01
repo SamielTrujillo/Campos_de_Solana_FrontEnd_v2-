@@ -1,0 +1,28 @@
+/* Frase institucional mostrada al final de la página de inicio */
+.brand-quote {
+  background: var(--ivory);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 60px 40px;
+  text-align: center;
+}
+
+.brand-quote__text {
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--wine-dark);
+  max-width: 620px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+.brand-quote__author {
+  margin-top: 20px;
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  text-transform: uppercase;
+}

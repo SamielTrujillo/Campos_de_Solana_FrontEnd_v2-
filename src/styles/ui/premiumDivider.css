@@ -1,0 +1,270 @@
+/* Separador visual reutilizable entre secciones premium */
+.divider-premium {
+  position: relative;
+  width: 100%;
+  padding: 42px 0;
+  margin: 90px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: transparent;
+}
+
+/* Líneas laterales con efecto dorado */
+.divider-premium::before,
+.divider-premium::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 26%;
+  height: 7px;
+  transform: translateY(-50%);
+  opacity: 1;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(196, 137, 66, 0.35) 12%,
+    rgba(212, 160, 92, 0.95) 42%,
+    rgba(255, 231, 160, 1) 64%,
+    rgba(255, 246, 210, 1) 78%,
+    rgba(212, 160, 92, 0.85) 90%,
+    transparent 100%
+  );
+  box-shadow:
+    0 0 8px rgba(212, 160, 92, 0.65),
+    0 0 22px rgba(255, 220, 150, 0.45),
+    0 0 46px rgba(255, 210, 120, 0.22);
+  animation: lineIgnition 2.4s ease-in-out infinite;
+}
+
+.divider-premium::before {
+  left: 16%;
+}
+
+.divider-premium::after {
+  right: 16%;
+  transform: translateY(-50%) scaleX(-1);
+}
+
+/* Partículas decorativas de fondo */
+.divider-premium__particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.14;
+  background:
+    radial-gradient(circle at 32% 50%, rgba(212, 160, 92, 0.08) 0, transparent 2px),
+    radial-gradient(circle at 68% 45%, rgba(255, 220, 150, 0.06) 0, transparent 2px);
+  background-size: 260px 120px;
+  animation: particlesMove 18s linear infinite;
+}
+
+/* Logo central */
+.divider-premium__logo {
+  position: relative;
+  z-index: 5;
+  width: 78px;
+  height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation:
+    sunRise 1.2s ease-out both,
+    logoFloat 5s ease-in-out 1.2s infinite;
+}
+
+.divider-premium__logo img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  animation: sunShine 2.4s ease-in-out infinite;
+  filter:
+    brightness(1)
+    saturate(1)
+    drop-shadow(0 0 10px rgba(212, 160, 92, 0.25))
+    drop-shadow(0 0 18px rgba(255, 215, 120, 0.12));
+}
+
+/* Halo suave alrededor del logo */
+.divider-premium__logo::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 220, 150, 0.14) 0%,
+    rgba(212, 160, 92, 0.05) 38%,
+    transparent 72%
+  );
+  animation: glowPulse 5s ease-in-out infinite;
+}
+
+/* Destello pequeño para reforzar el efecto premium */
+.divider-premium__logo::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  width: 18px;
+  height: 18px;
+  top: 10px;
+  right: 12px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(255, 230, 180, 0.75) 28%,
+    rgba(255, 215, 120, 0.28) 55%,
+    transparent 72%
+  );
+  animation: sunSpark 3s ease-in-out infinite;
+}
+
+/* Animaciones del separador */
+@keyframes glowPulse {
+  0% {
+    transform: scale(0.94);
+    opacity: 0.35;
+  }
+
+  50% {
+    transform: scale(1.03);
+    opacity: 0.65;
+  }
+
+  100% {
+    transform: scale(0.94);
+    opacity: 0.35;
+  }
+}
+
+@keyframes logoFloat {
+  0% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-2px);
+  }
+
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes sunShine {
+  0%,
+  100% {
+    filter:
+      brightness(1)
+      saturate(1)
+      drop-shadow(0 0 10px rgba(212, 160, 92, 0.25))
+      drop-shadow(0 0 18px rgba(255, 215, 120, 0.12));
+  }
+
+  50% {
+    filter:
+      brightness(1.35)
+      saturate(1.25)
+      drop-shadow(0 0 18px rgba(255, 215, 120, 0.55))
+      drop-shadow(0 0 38px rgba(212, 160, 92, 0.38))
+      drop-shadow(0 0 64px rgba(255, 220, 150, 0.22));
+  }
+}
+
+@keyframes sunSpark {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes particlesMove {
+  from {
+    background-position: 0 0, 0 0;
+  }
+
+  to {
+    background-position: 260px 0, -260px 0;
+  }
+}
+
+@keyframes lineIgnition {
+  0%,
+  100% {
+    opacity: 0.5;
+    filter: brightness(0.9);
+    transform: translateY(-50%) scaleX(0.92);
+  }
+
+  45% {
+    opacity: 1;
+    filter: brightness(1.55);
+    transform: translateY(-50%) scaleX(1.04);
+  }
+
+  70% {
+    opacity: 0.85;
+    filter: brightness(1.15);
+    transform: translateY(-50%) scaleX(1);
+  }
+}
+
+@keyframes sunRise {
+  from {
+    opacity: 0;
+    transform: translateY(38px) scale(0.65);
+    filter: blur(2px);
+  }
+
+  65% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.15);
+    filter: blur(0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* Ajustes para pantallas pequeñas */
+@media (max-width: 768px) {
+  .divider-premium {
+    padding: 34px 0;
+    margin: 60px 0;
+  }
+
+  .divider-premium__logo {
+    width: 48px;
+    height: 48px;
+  }
+
+  .divider-premium::before,
+  .divider-premium::after {
+    width: 24%;
+  }
+
+  .divider-premium::before {
+    left: 6%;
+  }
+
+  .divider-premium::after {
+    right: 6%;
+  }
+}

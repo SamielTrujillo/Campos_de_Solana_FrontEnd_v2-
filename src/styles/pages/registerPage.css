@@ -1,0 +1,121 @@
+/* Página de registro de nuevos usuarios */
+.register-page {
+  position: relative;
+}
+
+/* Botón para volver al inicio */
+.register-page__back {
+  position: absolute;
+  top: 32px;
+  left: 40px;
+}
+
+/* Texto introductorio del formulario */
+.register-page__description {
+  max-width: 330px;
+  margin: 18px auto 0;
+
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+/* Campo de teléfono con prefijo de Bolivia */
+.register-page__phone {
+  display: flex;
+  align-items: center;
+
+  overflow: hidden;
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+
+  transition: var(--transition);
+}
+
+.register-page__phone:focus-within {
+  border-color: var(--gold);
+}
+
+.register-page__phone-prefix {
+  min-width: 64px;
+  padding: 0 16px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+
+  border-right: 1px solid var(--border);
+  background: var(--ivory);
+
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  color: var(--wine);
+}
+
+.register-page__phone-input {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.register-page__phone-help {
+  margin-top: 2px;
+
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Botón principal del formulario */
+.register-page__submit {
+  width: 100%;
+  justify-content: center;
+
+  margin-top: 12px;
+  padding: 15px 28px;
+
+  font-size: 13px;
+  letter-spacing: 2.5px;
+}
+
+/* Acceso rápido al inicio de sesión */
+.register-page__login {
+  margin-top: 26px;
+
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.register-page__login-link {
+  border: none;
+  background: none;
+
+  color: var(--wine);
+  font-size: 14px;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.register-page__login-link:hover {
+  color: var(--gold);
+}
+
+/* Ajustes para móviles */
+@media (max-width: 768px) {
+  .register-page__back {
+    top: 20px;
+    left: 20px;
+  }
+
+  .register-page__description {
+    max-width: 100%;
+  }
+}

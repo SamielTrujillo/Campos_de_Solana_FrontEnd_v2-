@@ -1,72 +1,66 @@
-// ─── ORDER HISTORY PAGE / HISTORIAL DE PEDIDOS ──────────────────────────────
+import { formatPrice } from "../utils/formatPrice";
 
+import "../styles/pages/historyPage.css";
+
+// Página de historial y seguimiento de pedidos.
+// Permite revisar compras realizadas y simular el avance del estado del pedido.
 export default function HistoryPage({
   orders = [],
   onUpdateOrderStatus,
   ORDER_STATUS,
 }) {
-  // Colores y estilos visuales de cada estado.
-  const getStatusStyle = (status) => {
+  // Define el texto y color visual de cada estado del pedido.
+  const getStatusClass = (status) => {
     switch (status) {
       case ORDER_STATUS.PENDING:
-        return {
-          label: "Pendiente",
-          backgroundColor: "rgba(196,151,74,0.16)",
-          color: "#8A6A28",
-          border: "1px solid rgba(196,151,74,0.45)",
-        };
+        return "history-status history-status--pending";
 
       case ORDER_STATUS.CONFIRMED:
-        return {
-          label: "Confirmado",
-          backgroundColor: "rgba(52,152,219,0.12)",
-          color: "#1F618D",
-          border: "1px solid rgba(52,152,219,0.35)",
-        };
+        return "history-status history-status--confirmed";
 
       case ORDER_STATUS.PREPARING:
-        return {
-          label: "En preparación",
-          backgroundColor: "rgba(243,156,18,0.15)",
-          color: "#AF601A",
-          border: "1px solid rgba(243,156,18,0.35)",
-        };
+        return "history-status history-status--preparing";
 
       case ORDER_STATUS.SHIPPING:
-        return {
-          label: "En camino",
-          backgroundColor: "rgba(155,89,182,0.14)",
-          color: "#6C3483",
-          border: "1px solid rgba(155,89,182,0.35)",
-        };
+        return "history-status history-status--shipping";
 
       case ORDER_STATUS.DELIVERED:
-        return {
-          label: "Entregado",
-          backgroundColor: "rgba(34,120,70,0.12)",
-          color: "#216B47",
-          border: "1px solid rgba(34,120,70,0.35)",
-        };
+        return "history-status history-status--delivered";
 
       case ORDER_STATUS.CANCELLED:
-        return {
-          label: "Cancelado",
-          backgroundColor: "rgba(192,57,43,0.12)",
-          color: "#922B21",
-          border: "1px solid rgba(192,57,43,0.35)",
-        };
+        return "history-status history-status--cancelled";
 
       default:
-        return {
-          label: status,
-          backgroundColor: "var(--ivory)",
-          color: "var(--muted)",
-          border: "1px solid var(--border)",
-        };
+        return "history-status";
     }
   };
 
-  // Flujo visual del pedido.
+  const getStatusLabel = (status) => {
+    switch (status) {
+      case ORDER_STATUS.PENDING:
+        return "Pendiente";
+
+      case ORDER_STATUS.CONFIRMED:
+        return "Confirmado";
+
+      case ORDER_STATUS.PREPARING:
+        return "En preparación";
+
+      case ORDER_STATUS.SHIPPING:
+        return "En camino";
+
+      case ORDER_STATUS.DELIVERED:
+        return "Entregado";
+
+      case ORDER_STATUS.CANCELLED:
+        return "Cancelado";
+
+      default:
+        return status;
+    }
+  };
+
+  // Flujo usado para pintar el avance visual del pedido.
   const statusSteps = [
     ORDER_STATUS.PENDING,
     ORDER_STATUS.CONFIRMED,
@@ -79,7 +73,7 @@ export default function HistoryPage({
     return statusSteps.indexOf(status);
   };
 
-  // Formatea fechas para mostrarlas de manera más legible.
+  // Muestra las fechas en formato legible para el usuario.
   const formatDate = (date) => {
     if (!date) return "No definido";
 
@@ -90,13 +84,14 @@ export default function HistoryPage({
     });
   };
 
-  // Renderiza botones dinámicos según el estado actual.
+  // Botones disponibles según el estado actual del pedido.
   const renderActions = (order) => {
     switch (order.status) {
       case ORDER_STATUS.PENDING:
         return (
           <>
             <button
+              type="button"
               className="btn-primary"
               onClick={() =>
                 onUpdateOrderStatus(order.id, ORDER_STATUS.CONFIRMED)
@@ -106,6 +101,7 @@ export default function HistoryPage({
             </button>
 
             <button
+              type="button"
               className="btn-danger"
               onClick={() =>
                 onUpdateOrderStatus(order.id, ORDER_STATUS.CANCELLED)
@@ -120,6 +116,7 @@ export default function HistoryPage({
         return (
           <>
             <button
+              type="button"
               className="btn-primary"
               onClick={() =>
                 onUpdateOrderStatus(order.id, ORDER_STATUS.PREPARING)
@@ -129,6 +126,7 @@ export default function HistoryPage({
             </button>
 
             <button
+              type="button"
               className="btn-danger"
               onClick={() =>
                 onUpdateOrderStatus(order.id, ORDER_STATUS.CANCELLED)
@@ -142,6 +140,7 @@ export default function HistoryPage({
       case ORDER_STATUS.PREPARING:
         return (
           <button
+            type="button"
             className="btn-primary"
             onClick={() =>
               onUpdateOrderStatus(order.id, ORDER_STATUS.SHIPPING)
@@ -154,6 +153,7 @@ export default function HistoryPage({
       case ORDER_STATUS.SHIPPING:
         return (
           <button
+            type="button"
             className="btn-primary"
             onClick={() =>
               onUpdateOrderStatus(order.id, ORDER_STATUS.DELIVERED)
@@ -169,184 +169,71 @@ export default function HistoryPage({
   };
 
   return (
-    <div
-      className="page-enter"
-      style={{
-        padding: "56px 40px",
-        maxWidth: 980,
-        margin: "0 auto",
-        minHeight: "100vh",
-      }}
-    >
-      {/* Header */}
-      <div style={{ marginBottom: 42 }}>
-        <div
-          style={{
-            fontFamily: "var(--sans)",
-            fontSize: 9,
-            letterSpacing: 5,
-            color: "var(--gold)",
-            textTransform: "uppercase",
-            marginBottom: 10,
-          }}
-        >
+    <div className="page-enter history-page">
+      <header className="history-header">
+        <div className="history-header__eyebrow">
           Seguimiento de compras
         </div>
 
-        <h1
-          style={{
-            fontFamily: "var(--serif)",
-            fontSize: 48,
-            fontWeight: 300,
-            color: "var(--black)",
-          }}
-        >
+        <h1 className="history-header__title">
           Historial de Pedidos
         </h1>
 
-        <p
-          style={{
-            color: "var(--muted)",
-            marginTop: 10,
-            maxWidth: 620,
-          }}
-        >
+        <p className="history-header__description">
           Consulta tus compras realizadas, revisa productos y realiza seguimiento
           del estado actual de cada pedido.
         </p>
-      </div>
+      </header>
 
-      {/* Estado vacío */}
       {orders.length === 0 ? (
-        <div
-          className="card"
-          style={{
-            padding: "60px 30px",
-            textAlign: "center",
-          }}
-        >
-          <div
-            style={{
-              fontSize: 50,
-              opacity: 0.2,
-              marginBottom: 16,
-            }}
-          >
-            📦
-          </div>
+        <div className="card history-empty">
+          <div className="history-empty__icon">📦</div>
 
-          <h2
-            style={{
-              fontFamily: "var(--serif)",
-              fontSize: 32,
-              fontWeight: 300,
-              marginBottom: 12,
-            }}
-          >
+          <h2 className="history-empty__title">
             No tienes pedidos todavía
           </h2>
 
-          <p style={{ color: "var(--muted)" }}>
+          <p className="history-empty__text">
             Cuando confirmes una compra aparecerá aquí.
           </p>
         </div>
       ) : (
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 18,
-          }}
-        >
+        <section className="history-orders">
           {orders.map((order) => {
-            const statusStyle = getStatusStyle(order.status);
             const statusIndex = getStatusIndex(order.status);
             const isCancelled = order.status === ORDER_STATUS.CANCELLED;
             const delivery = order.delivery || {};
 
             return (
-              <div
+              <article
                 key={order.id}
-                className="card"
-                style={{
-                  padding: "26px 30px",
-                  opacity: isCancelled ? 0.7 : 1,
-                }}
+                className={`card history-order ${
+                  isCancelled ? "history-order--cancelled" : ""
+                }`}
               >
-                {/* Información principal del pedido */}
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "flex-start",
-                    gap: 20,
-                    flexWrap: "wrap",
-                    marginBottom: 20,
-                  }}
-                >
+                <div className="history-order__top">
                   <div>
-                    <p
-                      style={{
-                        fontSize: 11,
-                        letterSpacing: 1.5,
-                        color: "var(--muted)",
-                        textTransform: "uppercase",
-                      }}
-                    >
+                    <p className="history-order__code">
                       Pedido #{order.id}
                     </p>
 
-                    <h2
-                      style={{
-                        fontFamily: "var(--serif)",
-                        fontSize: 28,
-                        fontWeight: 400,
-                        color: "var(--wine-dark)",
-                        marginTop: 4,
-                      }}
-                    >
+                    <h2 className="history-order__client">
                       {order.userName}
                     </h2>
 
-                    <p
-                      style={{
-                        fontSize: 13,
-                        color: "var(--muted)",
-                        marginTop: 4,
-                      }}
-                    >
+                    <p className="history-order__meta">
                       Pedido realizado: {formatDate(order.date)} ·{" "}
                       {order.items.length} producto(s)
                     </p>
                   </div>
 
-                  <span
-                    style={{
-                      padding: "8px 14px",
-                      borderRadius: 20,
-                      fontSize: 11,
-                      fontWeight: 600,
-                      letterSpacing: 1.3,
-                      textTransform: "uppercase",
-                      ...statusStyle,
-                    }}
-                  >
-                    {statusStyle.label}
+                  <span className={getStatusClass(order.status)}>
+                    {getStatusLabel(order.status)}
                   </span>
                 </div>
 
-                {/* Datos de entrega capturados desde el carrito */}
                 {order.delivery && (
-                  <div
-                    style={{
-                      borderTop: "1px solid var(--border)",
-                      paddingTop: 16,
-                      marginBottom: 18,
-                      display: "grid",
-                      gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-                      gap: 12,
-                    }}
-                  >
+                  <div className="history-delivery">
                     <InfoItem
                       label="Fecha de entrega"
                       value={formatDate(delivery.deliveryDate)}
@@ -376,83 +263,40 @@ export default function HistoryPage({
                   </div>
                 )}
 
-                {/* Productos del pedido */}
-                <div
-                  style={{
-                    borderTop: "1px solid var(--border)",
-                    paddingTop: 16,
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 8,
-                    marginBottom: 18,
-                  }}
-                >
-                  {order.items.map((item) => (
-                    <div
-                      key={`${order.id}-${item.id}`}
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        gap: 12,
-                        fontSize: 13,
-                        color: "var(--charcoal)",
-                      }}
-                    >
-                      <span>
-                        {item.name}{" "}
-                        <span style={{ color: "var(--muted)" }}>
-                          x{item.qty}
+                <div className="history-products">
+                  {order.items.map((item) => {
+                    const itemSubtotal = item.price * item.qty;
+
+                    return (
+                      <div
+                        key={`${order.id}-${item.id}`}
+                        className="history-product"
+                      >
+                        <span>
+                          {item.name}{" "}
+                          <span className="history-product__qty">
+                            x{item.qty}
+                          </span>
                         </span>
-                      </span>
 
-                      <span>Bs {(item.price * item.qty).toFixed(2)}</span>
-                    </div>
-                  ))}
+                        <span className="history-product__price">
+                          Bs {formatPrice(itemSubtotal)}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
 
-                {/* Total del pedido */}
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    borderTop: "1px solid var(--border)",
-                    paddingTop: 18,
-                    marginBottom: 22,
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: 12,
-                      color: "var(--muted)",
-                      textTransform: "uppercase",
-                      letterSpacing: 1.5,
-                    }}
-                  >
-                    Total pagado
-                  </span>
+                <div className="history-order__total">
+                  <span>Total pagado</span>
 
-                  <span
-                    style={{
-                      fontFamily: "var(--serif)",
-                      fontSize: 30,
-                      color: "var(--wine)",
-                    }}
-                  >
-                    Bs {order.total.toFixed(2)}
-                  </span>
+                  <strong>
+                    Bs {formatPrice(order.total)}
+                  </strong>
                 </div>
 
-                {/* Línea visual de avance del pedido */}
                 {!isCancelled && (
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "repeat(5, 1fr)",
-                      gap: 10,
-                      marginBottom: 22,
-                    }}
-                  >
+                  <div className="history-progress">
                     {statusSteps.map((step, index) => {
                       const isActive = index <= statusIndex;
 
@@ -460,62 +304,36 @@ export default function HistoryPage({
                         <div
                           key={step}
                           title={step}
-                          style={{
-                            height: 8,
-                            borderRadius: 20,
-                            background: isActive
-                              ? "var(--gold)"
-                              : "var(--ivory)",
-                            border: "1px solid var(--border)",
-                          }}
+                          className={`history-progress__step ${
+                            isActive ? "history-progress__step--active" : ""
+                          }`}
                         />
                       );
                     })}
                   </div>
                 )}
 
-                {/* Acciones para simular el cambio de estado del pedido */}
-                <div
-                  style={{
-                    display: "flex",
-                    gap: 10,
-                    flexWrap: "wrap",
-                  }}
-                >
+                <div className="history-actions">
                   {renderActions(order)}
                 </div>
-              </div>
+              </article>
             );
           })}
-        </div>
+        </section>
       )}
     </div>
   );
 }
 
-// Componente pequeño para mostrar datos del pedido de forma ordenada.
+// Dato breve del pedido mostrado dentro del bloque de entrega.
 function InfoItem({ label, value }) {
   return (
-    <div>
-      <p
-        style={{
-          fontSize: 10,
-          letterSpacing: 1.3,
-          textTransform: "uppercase",
-          color: "var(--muted)",
-          marginBottom: 4,
-        }}
-      >
+    <div className="history-info-item">
+      <p className="history-info-item__label">
         {label}
       </p>
 
-      <p
-        style={{
-          fontSize: 13,
-          color: "var(--charcoal)",
-          lineHeight: 1.5,
-        }}
-      >
+      <p className="history-info-item__value">
         {value || "No definido"}
       </p>
     </div>

@@ -1,17 +1,24 @@
 import { useState } from "react";
 
+import { formatPrice } from "../utils/formatPrice";
+
+import "../styles/pages/cartPage.css";
+
+// Página encargada de gestionar el carrito.
+// Aquí se muestran los productos seleccionados, se ajustan cantidades,
+// se valida la información de entrega y se confirma el pedido.
 export default function CartPage({
   cart,
   onRemove,
   onUpdateQty,
   onCheckout,
   showToast,
+  currentUser,
 }) {
-  // HU9 / HU19 - Simulación de compra:
-  // Calcula el total del carrito antes de confirmar el pedido.
+  // Total general del carrito: precio unitario por cantidad.
   const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
-  // Lista de departamentos disponibles para la entrega dentro de Bolivia.
+  // Departamentos disponibles para entregas dentro de Bolivia.
   const departamentosBolivia = [
     "La Paz",
     "Cochabamba",
@@ -24,28 +31,25 @@ export default function CartPage({
     "Pando",
   ];
 
-  // Obtiene la fecha mínima permitida para la entrega.
-  // Se usa mañana como fecha mínima para evitar pedidos con fecha pasada
-  // o pedidos para el mismo día.
+  // La entrega se permite desde el día siguiente.
+  // Así evitamos fechas pasadas o pedidos para el mismo día.
   const getTomorrowDate = () => {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     return tomorrow.toISOString().split("T")[0];
   };
 
-  // Información temporal del pedido antes de confirmarlo.
-  // Estos datos se enviarán a App.jsx cuando el usuario confirme el pedido.
+  // Datos temporales del pedido antes de enviarlos a App.jsx.
   const [deliveryData, setDeliveryData] = useState({
     department: "",
     address: "",
     deliveryDate: "",
-    contactPhone: "",
-    reference: "",
+    contactPhone: currentUser?.phone || "",
   });
 
   const minDeliveryDate = getTomorrowDate();
 
-  // Actualiza los campos del formulario de entrega.
+  // Actualiza el campo correspondiente del formulario de entrega.
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -80,42 +84,21 @@ export default function CartPage({
       return;
     }
 
+    if (!deliveryData.contactPhone.trim()) {
+      showToast?.("Ingresa un teléfono para coordinar la entrega", "error");
+      return;
+    }
+
     onCheckout(deliveryData);
   };
 
-  // Si no hay productos en el carrito, se muestra un estado vacío.
+  // Vista mostrada cuando el usuario todavía no agregó productos.
   if (cart.length === 0) {
     return (
-      <div
-        className="page-enter"
-        style={{
-          minHeight: "60vh",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 20,
-        }}
-      >
-        <div
-          style={{
-            fontFamily: "var(--serif)",
-            fontSize: 52,
-            opacity: 0.15,
-          }}
-        >
-          🛒
-        </div>
+      <div className="page-enter cart-empty">
+        <div className="cart-empty__icon">🛒</div>
 
-        <p
-          style={{
-            fontFamily: "var(--serif)",
-            fontSize: 24,
-            fontWeight: 300,
-            color: "var(--muted)",
-            fontStyle: "italic",
-          }}
-        >
+        <p className="cart-empty__text">
           Tu carrito está vacío
         </p>
       </div>
@@ -123,278 +106,151 @@ export default function CartPage({
   }
 
   return (
-    <div
-      className="page-enter"
-      style={{
-        padding: "56px 40px",
-        maxWidth: 1100,
-        margin: "0 auto",
-      }}
-    >
-      <div style={{ marginBottom: 40 }}>
-        <div
-          style={{
-            fontFamily: "var(--sans)",
-            fontSize: 9,
-            letterSpacing: 5,
-            color: "var(--gold)",
-            textTransform: "uppercase",
-            marginBottom: 8,
-          }}
-        >
+    <div className="page-enter cart-page">
+      <header className="cart-header">
+        <div className="cart-header__eyebrow">
           Mi selección
         </div>
 
-        <h1
-          style={{
-            fontFamily: "var(--serif)",
-            fontSize: 42,
-            fontWeight: 300,
-          }}
-        >
+        <h1 className="cart-header__title">
           Carrito de Compras
         </h1>
-      </div>
+      </header>
 
-      <div style={{ display: "flex", gap: 32, flexWrap: "wrap" }}>
-        {/* Lista de productos agregados al carrito */}
-        <div
-          style={{
-            flex: 2,
-            minWidth: 320,
-            display: "flex",
-            flexDirection: "column",
-            gap: 14,
-          }}
-        >
+      <div className="cart-layout">
+        {/* Productos agregados al carrito */}
+        <section className="cart-items">
           {cart.map((item) => {
             const stockDisponible = item.stock ?? 0;
             const sinMasStock = item.qty >= stockDisponible;
+            const itemSubtotal = item.price * item.qty;
 
             return (
-              <div
-                key={item.id}
-                className="card"
-                style={{
-                  padding: "18px 20px",
-                  display: "flex",
-                  gap: 16,
-                  alignItems: "center",
-                  flexWrap: "wrap",
-                }}
-              >
+              <article key={item.id} className="card cart-item">
                 <img
                   src={item.image}
                   alt={item.name}
-                  style={{
-                    height: 82,
-                    objectFit: "contain",
-                    filter: "drop-shadow(0 2px 8px rgba(107,31,42,0.2))",
-                  }}
+                  className="cart-item__image"
                 />
 
-                <div style={{ flex: 1, minWidth: 180 }}>
-                  <h4
-                    style={{
-                      fontFamily: "var(--serif)",
-                      fontSize: 17,
-                      fontWeight: 400,
-                    }}
-                  >
+                <div className="cart-item__info">
+                  <h4 className="cart-item__name">
                     {item.name}
                   </h4>
 
-                  <p style={{ fontSize: 12, color: "var(--muted)" }}>
+                  <p className="cart-item__meta">
                     {item.year} · {item.region} · 750 ml
                   </p>
 
                   <p
-                    style={{
-                      fontSize: 11,
-                      color: stockDisponible > 0 ? "var(--muted)" : "#922B21",
-                      marginTop: 4,
-                    }}
+                    className={`cart-item__stock ${
+                      stockDisponible <= 0 ? "cart-item__stock--empty" : ""
+                    }`}
                   >
                     Stock disponible: {stockDisponible} unidad(es)
                   </p>
 
-                  <p
-                    style={{
-                      fontFamily: "var(--serif)",
-                      fontSize: 18,
-                      color: "var(--wine)",
-                      marginTop: 4,
-                    }}
-                  >
-                    Bs {item.price.toFixed(2)} / unidad
+                  <p className="cart-item__unit-price">
+                    Bs {formatPrice(item.price)} / unidad
                   </p>
                 </div>
 
-                {/* Control de cantidad del producto.
-                    No permite bajar de 1 ni superar el stock disponible. */}
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                {/* Control de cantidad: no baja de 1 ni supera el stock */}
+                <div className="cart-item__qty">
                   <button
+                    type="button"
+                    className="cart-item__qty-btn"
                     onClick={() => onUpdateQty(item.id, item.qty - 1)}
                     disabled={item.qty <= 1}
-                    style={{
-                      width: 30,
-                      height: 30,
-                      border: "1px solid var(--border)",
-                      borderRadius: "var(--radius)",
-                      background: item.qty <= 1 ? "var(--ivory)" : "none",
-                      cursor: item.qty <= 1 ? "not-allowed" : "pointer",
-                      fontSize: 16,
-                      color: "var(--muted)",
-                    }}
                   >
                     −
                   </button>
 
-                  <span
-                    style={{
-                      fontWeight: 600,
-                      minWidth: 22,
-                      textAlign: "center",
-                    }}
-                  >
+                  <span className="cart-item__qty-value">
                     {item.qty}
                   </span>
 
                   <button
+                    type="button"
+                    className="cart-item__qty-btn"
                     onClick={() => onUpdateQty(item.id, item.qty + 1)}
                     disabled={sinMasStock}
-                    style={{
-                      width: 30,
-                      height: 30,
-                      border: "1px solid var(--border)",
-                      borderRadius: "var(--radius)",
-                      background: sinMasStock ? "var(--ivory)" : "none",
-                      cursor: sinMasStock ? "not-allowed" : "pointer",
-                      fontSize: 16,
-                      color: "var(--muted)",
-                    }}
                   >
                     +
                   </button>
                 </div>
 
-                <div style={{ textAlign: "right", minWidth: 90 }}>
-                  <p
-                    style={{
-                      fontFamily: "var(--serif)",
-                      fontSize: 20,
-                      fontWeight: 400,
-                      color: "var(--wine)",
-                    }}
-                  >
-                    Bs {(item.price * item.qty).toFixed(2)}
+                <div className="cart-item__actions">
+                  <p className="cart-item__subtotal">
+                    Bs {formatPrice(itemSubtotal)}
                   </p>
 
                   <button
-                    className="btn-danger"
-                    style={{
-                      marginTop: 6,
-                      padding: "5px 10px",
-                      fontSize: 10,
-                    }}
+                    type="button"
+                    className="btn-danger cart-item__remove"
                     onClick={() => onRemove(item.id)}
                   >
                     Quitar
                   </button>
                 </div>
-              </div>
+              </article>
             );
           })}
-        </div>
+        </section>
 
-        {/* Resumen del pedido */}
-        <div style={{ flex: 1, minWidth: 290 }}>
-          <div
-            className="card"
-            style={{
-              padding: "28px 24px",
-              position: "sticky",
-              top: 90,
-            }}
-          >
-            <h3
-              style={{
-                fontFamily: "var(--serif)",
-                fontSize: 24,
-                fontWeight: 400,
-                marginBottom: 20,
-              }}
-            >
+        {/* Resumen y datos necesarios para la entrega */}
+        <aside className="cart-summary">
+          <div className="card cart-summary__card">
+            <h3 className="cart-summary__title">
               Resumen
             </h3>
 
-            <div className="divider" style={{ margin: "0 0 20px" }} />
+            <div className="divider cart-summary__divider" />
 
-            {cart.map((item) => (
-              <div
-                key={item.id}
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  marginBottom: 10,
-                  fontSize: 13,
-                  color: "var(--muted)",
-                  gap: 10,
-                }}
-              >
-                <span>
-                  {item.name.length > 20
-                    ? item.name.substring(0, 20) + "…"
-                    : item.name}{" "}
-                  ×{item.qty}
-                </span>
+            {cart.map((item) => {
+              const itemSubtotal = item.price * item.qty;
+              const shortName =
+                item.name.length > 20
+                  ? `${item.name.substring(0, 20)}…`
+                  : item.name;
 
-                <span>Bs {(item.price * item.qty).toFixed(2)}</span>
-              </div>
-            ))}
+              return (
+                <div key={item.id} className="cart-summary__row">
+                  <span>
+                    {shortName} ×{item.qty}
+                  </span>
+
+                  <span>
+                    Bs {formatPrice(itemSubtotal)}
+                  </span>
+                </div>
+              );
+            })}
 
             <div className="divider" />
 
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                marginBottom: 24,
-              }}
-            >
-              <span style={{ fontWeight: 600, fontSize: 14 }}>Total</span>
+            <div className="cart-summary__total">
+              <span>Total</span>
 
-              <span
-                style={{
-                  fontFamily: "var(--serif)",
-                  fontSize: 28,
-                  color: "var(--wine)",
-                }}
-              >
-                Bs {total.toFixed(2)}
-              </span>
+              <strong>
+                Bs {formatPrice(total)}
+              </strong>
             </div>
 
             <div className="divider" />
 
-            {/* Datos de entrega del pedido */}
-            <h4
-              style={{
-                fontFamily: "var(--serif)",
-                fontSize: 20,
-                fontWeight: 400,
-                marginBottom: 16,
-              }}
-            >
+            <h4 className="cart-summary__subtitle">
               Datos de entrega
             </h4>
 
-            <label style={labelStyle}>Departamento</label>
+            <label className="cart-form__label">
+              Departamento
+            </label>
             <select
               name="department"
               value={deliveryData.department}
               onChange={handleChange}
-              style={inputStyle}
+              className="cart-form__field"
             >
               <option value="">Seleccionar departamento</option>
               {departamentosBolivia.map((dep) => (
@@ -404,103 +260,57 @@ export default function CartPage({
               ))}
             </select>
 
-            <label style={labelStyle}>Dirección de entrega</label>
+            <label className="cart-form__label">
+              Dirección de entrega
+            </label>
             <input
               type="text"
               name="address"
               value={deliveryData.address}
               onChange={handleChange}
               placeholder="Ej: Av. Ballivián #123"
-              style={inputStyle}
+              className="cart-form__field"
             />
 
-            <label style={labelStyle}>Fecha de entrega</label>
+            <label className="cart-form__label">
+              Fecha de entrega
+            </label>
             <input
               type="date"
               name="deliveryDate"
               value={deliveryData.deliveryDate}
               onChange={handleChange}
               min={minDeliveryDate}
-              style={inputStyle}
+              className="cart-form__field"
             />
 
-            <label style={labelStyle}>Teléfono de contacto</label>
+            <label className="cart-form__label">
+              Teléfono de contacto
+            </label>
             <input
-              type="text"
+              type="tel"
               name="contactPhone"
               value={deliveryData.contactPhone}
               onChange={handleChange}
-              placeholder="Opcional"
-              style={inputStyle}
+              placeholder="Teléfono para coordinar la entrega"
+              className="cart-form__field"
             />
 
-            <label style={labelStyle}>Referencia</label>
-            <textarea
-              name="reference"
-              value={deliveryData.reference}
-              onChange={handleChange}
-              placeholder="Opcional: edificio, zona, entre calles..."
-              rows="3"
-              style={{
-                ...inputStyle,
-                resize: "none",
-                fontFamily: "var(--sans)",
-              }}
-            />
-
-            {/* HU9 / HU19:
-                Al confirmar el pedido, App.jsx guarda la compra simulada
-                en localStorage y luego la muestra en el historial. */}
+            {/* Al confirmar, App.jsx registra el pedido y limpia el carrito */}
             <button
-              className="btn-primary"
-              style={{
-                width: "100%",
-                justifyContent: "center",
-                marginTop: 10,
-              }}
+              type="button"
+              className="btn-primary cart-summary__checkout"
               onClick={handleCheckout}
             >
               Confirmar pedido
             </button>
 
-            <p
-              style={{
-                fontSize: 11,
-                color: "var(--muted)",
-                textAlign: "center",
-                marginTop: 14,
-                lineHeight: 1.6,
-              }}
-            >
+            <p className="cart-summary__note">
               La fecha de entrega debe ser posterior a la fecha del pedido.
             </p>
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   );
 }
-
-// Estilo reutilizable para las etiquetas del formulario.
-const labelStyle = {
-  display: "block",
-  fontSize: 11,
-  color: "var(--muted)",
-  textTransform: "uppercase",
-  letterSpacing: 1.2,
-  marginBottom: 6,
-  marginTop: 12,
-};
-
-// Estilo reutilizable para inputs, select y textarea.
-const inputStyle = {
-  width: "100%",
-  padding: "10px 12px",
-  border: "1px solid var(--border)",
-  borderRadius: "var(--radius)",
-  background: "var(--ivory)",
-  color: "var(--charcoal)",
-  fontSize: 13,
-  outline: "none",
-  boxSizing: "border-box",
-};

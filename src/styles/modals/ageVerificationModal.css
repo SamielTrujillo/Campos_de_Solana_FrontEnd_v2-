@@ -1,0 +1,53 @@
+/* Modal inicial para validar el acceso al sitio */
+.age-modal {
+  max-width: 500px;
+  text-align: center;
+  padding: 42px 38px;
+}
+
+.age-modal-logo {
+  width: 155px;
+  height: auto;
+  display: block;
+  margin: 0 auto 24px;
+  object-fit: contain;
+}
+
+/* Texto superior del modal */
+.age-modal-eyebrow {
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.age-modal-title {
+  font-family: var(--serif);
+  font-size: 36px;
+  font-weight: 400;
+  color: var(--wine);
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+
+.age-modal-text {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--muted);
+  margin-bottom: 28px;
+}
+
+/* Acciones principales de confirmación */
+.age-modal-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.age-modal-actions button {
+  min-width: 150px;
+}

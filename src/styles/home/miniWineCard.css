@@ -1,0 +1,71 @@
+/* Card compacta utilizada en secciones destacadas del inicio */
+.mini-wine-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  overflow: hidden;
+  transition: var(--transition);
+}
+
+.mini-wine-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.08);
+}
+
+/* Imagen principal de la botella */
+.mini-wine-card__image-wrapper {
+  height: 220px;
+  background: linear-gradient(
+    135deg,
+    var(--wine-dark) 0%,
+    var(--wine) 100%
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.mini-wine-card__image {
+  max-height: 180px;
+  width: auto;
+  object-fit: contain;
+  transition: var(--transition);
+}
+
+.mini-wine-card:hover .mini-wine-card__image {
+  transform: scale(1.05);
+}
+
+/* Información breve del vino */
+.mini-wine-card__content {
+  padding: 18px;
+  text-align: center;
+}
+
+.mini-wine-card__category {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.mini-wine-card__title {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--black);
+  margin-bottom: 10px;
+}
+
+.mini-wine-card__price {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.2px;
+  color: var(--wine);
+  font-variant-numeric: lining-nums;
+}

@@ -1,0 +1,54 @@
+/* Notificación flotante para mensajes breves del sistema */
+.toast {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 360px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.18);
+  animation: toastIn 0.28s ease-out both;
+}
+
+/* Mensaje positivo */
+.toast-success {
+  background: var(--wine);
+  color: var(--gold-light);
+  border: 1px solid rgba(196, 151, 74, 0.35);
+}
+
+/* Mensaje de error o validación */
+.toast-error {
+  background: #fff;
+  color: var(--wine);
+  border: 1px solid rgba(107, 31, 42, 0.25);
+}
+
+.toast__icon {
+  flex-shrink: 0;
+  font-size: 14px;
+}
+
+.toast__message {
+  line-height: 1.4;
+}
+
+/* Entrada suave de la notificación */
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

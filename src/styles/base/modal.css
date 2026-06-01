@@ -1,0 +1,88 @@
+/* Ventanas emergentes */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(26, 17, 8, 0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.modal {
+  width: 100%;
+  max-width: 620px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 32px;
+}
+/* Modal de confirmación de edad */
+.age-modal {
+  max-width: 560px;
+  padding: 48px 44px;
+  text-align: center;
+  border-radius: 28px;
+  background:
+    radial-gradient(
+      circle at top,
+      rgba(196, 151, 74, 0.08),
+      transparent 34%
+    ),
+    var(--white);
+  animation: slideUp 0.35s ease;
+}
+
+.age-modal-logo {
+  width: 190px;
+  height: auto;
+  margin: 0 auto 28px;
+  display: block;
+  object-fit: contain;
+}
+
+.age-modal-eyebrow {
+  margin-bottom: 14px;
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 5px;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+
+.age-modal-title {
+  max-width: 460px;
+  margin: 0 auto 20px;
+  font-family: var(--serif);
+  font-size: clamp(34px, 5vw, 48px);
+  font-weight: 400;
+  line-height: 1.05;
+  color: var(--wine);
+}
+
+.age-modal-text {
+  max-width: 430px;
+  margin: 0 auto 32px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.age-modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.age-modal-actions .btn-outline,
+.age-modal-actions .btn-primary {
+  min-width: 170px;
+  padding: 15px 24px;
+}

@@ -1,6 +1,7 @@
 // Página de registro
 import { useState } from "react";
-import PasswordInput from "../components/PasswordInput";
+import PasswordInput from "../components/ui/PasswordInput";
+import "../styles/pages/registerPage.css";
 
 export default function RegisterPage({ onRegister, setPage, users, showToast }) {
   const [form, setForm] = useState({
@@ -15,6 +16,7 @@ export default function RegisterPage({ onRegister, setPage, users, showToast }) 
 
   const userList = Array.isArray(users) ? users : [];
 
+  // Valida los campos antes de crear la cuenta.
   const validate = () => {
     const e = {};
     const email = form.email.trim().toLowerCase();
@@ -52,6 +54,17 @@ export default function RegisterPage({ onRegister, setPage, users, showToast }) 
     return e;
   };
 
+  // Actualiza un campo y limpia errores previos del formulario.
+  const updateField = (key, value) => {
+    setForm((currentForm) => ({
+      ...currentForm,
+      [key]: value,
+    }));
+
+    setErrors({});
+  };
+
+  // Crea el usuario simulado y lo envía al flujo principal.
   const handleSubmit = () => {
     const e = validate();
 
@@ -74,15 +87,7 @@ export default function RegisterPage({ onRegister, setPage, users, showToast }) 
     showToast("Cuenta creada con éxito. Bienvenido.", "success");
   };
 
-  const updateField = (key, value) => {
-    setForm((currentForm) => ({
-      ...currentForm,
-      [key]: value,
-    }));
-
-    setErrors({});
-  };
-
+  // Campo estándar reutilizado dentro del formulario de registro.
   const normalField = (key, label, type = "text", placeholder = "") => (
     <div className="field">
       <label>{label}</label>
@@ -99,22 +104,12 @@ export default function RegisterPage({ onRegister, setPage, users, showToast }) 
   );
 
   return (
-    <div
-      className="page-enter auth-page"
-      style={{
-        position: "relative",
-      }}
-    >
+    <div className="page-enter auth-page register-page">
       {/* Botón volver */}
       <button
         type="button"
-        className="btn-back"
+        className="btn-back register-page__back"
         onClick={() => setPage("home")}
-        style={{
-          position: "absolute",
-          top: 32,
-          left: 40,
-        }}
       >
         <span className="btn-back-icon">←</span>
         Volver
@@ -129,15 +124,7 @@ export default function RegisterPage({ onRegister, setPage, users, showToast }) 
 
           <div className="auth-title-line" />
 
-          <p
-            style={{
-              margin: "18px auto 0",
-              maxWidth: 330,
-              fontSize: 14,
-              lineHeight: 1.7,
-              color: "var(--muted)",
-            }}
-          >
+          <p className="register-page__description">
             Regístrate para comprar vinos, guardar tus pedidos y revisar el
             estado de tus compras.
           </p>
@@ -153,36 +140,8 @@ export default function RegisterPage({ onRegister, setPage, users, showToast }) 
         <div className="field">
           <label>Teléfono</label>
 
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              border: "1px solid var(--border)",
-              borderRadius: "var(--radius)",
-              background: "var(--white)",
-              overflow: "hidden",
-              transition: "var(--transition)",
-            }}
-          >
-            <span
-              style={{
-                alignSelf: "stretch",
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                padding: "0 16px",
-                minWidth: 64,
-                borderRight: "1px solid var(--border)",
-                background: "var(--ivory)",
-                color: "var(--wine)",
-                fontWeight: 700,
-                fontSize: 14,
-                letterSpacing: 0.5,
-                whiteSpace: "nowrap",
-              }}
-            >
-              +591
-            </span>
+          <div className="register-page__phone">
+            <span className="register-page__phone-prefix">+591</span>
 
             <input
               type="tel"
@@ -190,6 +149,7 @@ export default function RegisterPage({ onRegister, setPage, users, showToast }) 
               maxLength={8}
               placeholder="70000000"
               value={form.phone}
+              className="register-page__phone-input"
               onChange={(e) => {
                 const onlyNumbers = e.target.value
                   .replace(/\D/g, "")
@@ -197,25 +157,13 @@ export default function RegisterPage({ onRegister, setPage, users, showToast }) 
 
                 updateField("phone", onlyNumbers);
               }}
-              style={{
-                border: "none",
-                boxShadow: "none",
-                borderRadius: 0,
-                background: "transparent",
-              }}
             />
           </div>
 
           {errors.phone && <span className="error">{errors.phone}</span>}
 
           {!errors.phone && (
-            <span
-              style={{
-                fontSize: 11,
-                color: "var(--muted)",
-                marginTop: 2,
-              }}
-            >
+            <span className="register-page__phone-help">
               Usaremos este número para el seguimiento del pedido.
             </span>
           )}
@@ -240,40 +188,18 @@ export default function RegisterPage({ onRegister, setPage, users, showToast }) 
 
         <button
           type="button"
-          className="btn-primary"
-          style={{
-            width: "100%",
-            justifyContent: "center",
-            marginTop: 12,
-            padding: "15px 28px",
-            fontSize: 13,
-            letterSpacing: 2.5,
-          }}
+          className="btn-primary register-page__submit"
           onClick={handleSubmit}
         >
           Crear cuenta
         </button>
 
-        <div
-          style={{
-            marginTop: 26,
-            textAlign: "center",
-            fontSize: 14,
-            color: "var(--muted)",
-          }}
-        >
+        <div className="register-page__login">
           ¿Ya tienes cuenta?{" "}
           <button
             type="button"
+            className="register-page__login-link"
             onClick={() => setPage("login")}
-            style={{
-              background: "none",
-              border: "none",
-              color: "var(--wine)",
-              cursor: "pointer",
-              fontWeight: 700,
-              fontSize: 14,
-            }}
           >
             Inicia sesión
           </button>
