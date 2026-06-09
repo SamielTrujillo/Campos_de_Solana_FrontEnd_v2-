@@ -18,24 +18,6 @@ function EyeIcon() {
   );
 }
 
-function EyeOffIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.9"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M3 3l18 18" />
-      <path d="M10.7 10.7A2 2 0 0 0 12 14a2 2 0 0 0 1.3-.5" />
-      <path d="M9.4 5.6A9.3 9.3 0 0 1 12 5.2c6 0 9.5 6.8 9.5 6.8a15.2 15.2 0 0 1-3 4" />
-      <path d="M6.2 6.9C3.8 8.7 2.5 12 2.5 12s3.5 6.8 9.5 6.8a9.6 9.6 0 0 0 4-.8" />
-    </svg>
-  );
-}
-
 export default function PasswordInput({
   label,
   value,
@@ -83,7 +65,8 @@ export default function PasswordInput({
               : "Mostrar contraseña"
           }
         >
-          {visible ? <EyeOffIcon /> : <EyeIcon />}
+          {/* Siempre se utiliza el mismo ícono */}
+          <EyeIcon />
         </button>
       </div>
 

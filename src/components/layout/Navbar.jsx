@@ -10,6 +10,7 @@ function Navbar({ page, setPage, currentUser, onLogout, cartCount }) {
   const navItems = [
     { key: "home", label: "Inicio" },
     { key: "catalog", label: "Catálogo" },
+    { key: "about", label: "Nuestra Historia" },
   ];
 
   // Ayuda a marcar visualmente la página activa.

@@ -15,6 +15,7 @@ import RegisterPage from "./pages/RegisterPage";
 import CatalogPage from "./pages/CatalogPage";
 import CartPage from "./pages/CartPage";
 import HistoryPage from "./pages/HistoryPage";
+import AboutPage from "./pages/AboutPage";
 import AdminDashboard from "./pages/AdminDashboard";
 
 import Toast from "./components/ui/Toast";
@@ -38,32 +39,32 @@ export default function App() {
   // Simulación de historial de pedidos usando localStorage.
   const [orders, setOrders] = useLocalStorage("cs_orders", []);
 
-const [toast, setToast] = useState(null);
-const toastRef = useRef(null);
-const [showAgeModal, setShowAgeModal] = useState(() => {
-  return !localStorage.getItem("ageVerified");
-});
+  const [toast, setToast] = useState(null);
+  const toastRef = useRef(null);
+  const [showAgeModal, setShowAgeModal] = useState(() => {
+    return !localStorage.getItem("ageVerified");
+  });
 
-const handleAgeConfirm = () => {
-  localStorage.setItem("ageVerified", "true");
-  setShowAgeModal(false);
-};
+  const handleAgeConfirm = () => {
+    localStorage.setItem("ageVerified", "true");
+    setShowAgeModal(false);
+  };
 
-const handleAgeCancel = () => {
-  window.location.href = "https://www.google.com";
-};
+  const handleAgeCancel = () => {
+    window.location.href = "https://www.google.com";
+  };
 
-const showToast = useCallback((msg, type = "success") => {
-  setToast({ msg, type });
+  const showToast = useCallback((msg, type = "success") => {
+    setToast({ msg, type });
 
-  clearTimeout(toastRef.current);
+    clearTimeout(toastRef.current);
 
-  toastRef.current = setTimeout(() => {
-    setToast(null);
-  }, 3000);
-}, []);
+    toastRef.current = setTimeout(() => {
+      setToast(null);
+    }, 3000);
+  }, []);
 
-const isAdmin = currentUser?.role === "admin";
+  const isAdmin = currentUser?.role === "admin";
 
   // Obtiene la fecha mínima permitida para la entrega.
   // Se usa mañana como fecha mínima para evitar fechas pasadas
@@ -75,11 +76,11 @@ const isAdmin = currentUser?.role === "admin";
   };
 
   const handleLogin = (user) => {
-  setCurrentUser(user);
+    setCurrentUser(user);
 
-  if (user.role !== "admin") {
-    setPage("catalog");
-  }
+    if (user.role !== "admin") {
+      setPage("catalog");
+    }
   };
 
   const handleLogout = () => {
@@ -281,6 +282,9 @@ const isAdmin = currentUser?.role === "admin";
           />
         );
 
+      case "about":
+        return <AboutPage setPage={setPage} />;
+
       case "cart":
         return (
           <CartPage
@@ -342,6 +346,7 @@ const isAdmin = currentUser?.role === "admin";
       {(!currentUser || !isAdmin) && <Footer setPage={setPage} />}
 
       {toast && <Toast msg={toast.msg} type={toast.type} />}
+
       <AgeVerificationModal
         open={showAgeModal}
         onConfirm={handleAgeConfirm}
